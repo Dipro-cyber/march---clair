@@ -34,7 +34,6 @@ export function sanitizeUntrustedDisplayText(raw: string): string {
     .replace(/javascript\s*:/gi, '')
     .replace(/data\s*:/gi, '')
     .replace(/\/api\/wallet[^\s]*/gi, '')
-    .replace(/&(?:quot|#0*34|#x0*22);/gi, '"')
     .replace(/[\u0000-\u001F\u007F]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -42,7 +41,7 @@ export function sanitizeUntrustedDisplayText(raw: string): string {
   // Verify via escapeHtmlEntities that no raw < or > remain, while keeping readable quotes for React text nodes
   const escaped = escapeHtmlEntities(withoutTags);
   return escaped
-    .replace(/&quot;/g, '"')
+    .replace(/&quot;/g, '«')
     .replace(/&#39;/g, '’')
     .replace(/&amp;/g, 'et')
     .replace(/&lt;/g, '')

@@ -8,7 +8,6 @@ import {
   StallId,
   TERMS,
 } from '../data/content';
-import { localizeQuotes } from '../shared/localizeQuotes';
 import { LazyStallIllustration } from './LazyIllustrations';
 import { LightningBoltSvg } from './LightningBoltIcon';
 import { MarketStreetMap } from './MarketStreetMap';
@@ -62,12 +61,9 @@ export function HomeScreen({
                 : 'Welcome to Marché Éclair: learn Bitcoin Lightning behind your market stall'}
             </h1>
             <p className="text-[17px] text-[#1B1B1F] leading-relaxed">
-              {localizeQuotes(
-                lang === 'fr'
-                  ? 'Vous n’avez jamais utilisé Bitcoin ? Aucun problème. Ici, tout est expliqué avec les mots simples du marché, avec des « sats » d’entraînement gratuits.'
-                  : 'Never used Bitcoin before? No problem. Here, everything is explained in plain everyday market words using free practice "sats".',
-                lang
-              )}
+              {lang === 'fr'
+                ? 'Vous n’avez jamais utilisé Bitcoin ? Aucun problème. Ici, tout est expliqué avec les mots simples du marché, avec des « sats » d’entraînement gratuits.'
+                : 'Never used Bitcoin before? No problem. Here, everything is explained in plain everyday market words using free practice "sats".'}
             </p>
           </div>
 
@@ -197,6 +193,7 @@ export function HomeScreen({
 
                   <LazyStallIllustration
                     stallId={stall.id}
+                    lang={lang}
                     className="w-full h-36"
                   />
 

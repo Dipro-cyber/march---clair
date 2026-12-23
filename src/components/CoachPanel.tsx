@@ -7,12 +7,11 @@ import {
   sanitizeCoachAnswer,
   sanitizeUntrustedDisplayText,
 } from '../shared/aiCharacters';
-import { localizeQuotes } from '../shared/localizeQuotes';
 import {
   CoachAnswerResponse,
   CoachAnswerResponseSchema,
 } from '../shared/validation';
-import { CustomerAvatarSvg } from './MarketIllustrations';
+import { LazyCustomerAvatarSvg } from './LazyIllustrations';
 
 interface CoachPanelProps {
   lang: Language;
@@ -136,7 +135,7 @@ export function CoachPanel({
       {/* Coach Header */}
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-3">
-          <CustomerAvatarSvg
+          <LazyCustomerAvatarSvg
             customer="Tantie Awa"
             className="w-12 h-12 shrink-0"
           />
@@ -149,12 +148,9 @@ export function CoachPanel({
               </span>
             </div>
             <div className="text-sm font-semibold text-[#1B1B1F]/80">
-              {localizeQuotes(
-                lang === 'fr'
-                  ? 'Explique « Pourquoi cela s’est-il passé ? » avec des mots simples'
-                  : 'Answers "Why did that happen?" in simple words',
-                lang
-              )}
+              {lang === 'fr'
+                ? 'Explique « Pourquoi cela s’est-il passé ? » avec des mots simples'
+                : 'Answers "Why did that happen?" in simple words'}
             </div>
           </div>
         </div>
@@ -179,12 +175,9 @@ export function CoachPanel({
       {/* Quick-tap "Why did that happen?" buttons */}
       <div className="space-y-2">
         <div className="text-xs font-bold uppercase tracking-wide text-[#1F2A6B]">
-          {localizeQuotes(
-            lang === 'fr'
-              ? 'Touchez une question « Pourquoi cela s’est-il passé ? » :'
-              : 'Tap a "Why did that happen?" question:',
-            lang
-          )}
+          {lang === 'fr'
+            ? 'Touchez une question « Pourquoi cela s’est-il passé ? » :'
+            : 'Tap a "Why did that happen?" question:'}
         </div>
         <div className="grid grid-cols-1 gap-2">
           {presets.map((presetQuestion, idx) => (
@@ -199,7 +192,7 @@ export function CoachPanel({
                 className="w-4 h-4 text-[#D9582B] shrink-0"
                 aria-hidden="true"
               />
-              <span>{localizeQuotes(sanitizeUntrustedDisplayText(presetQuestion), lang)}</span>
+              <span>{sanitizeUntrustedDisplayText(presetQuestion)}</span>
             </button>
           ))}
         </div>
@@ -219,12 +212,11 @@ export function CoachPanel({
           maxLength={200}
           value={questionInput}
           onChange={(e) => setQuestionInput(e.target.value)}
-          placeholder={localizeQuotes(
+          placeholder={
             lang === 'fr'
               ? 'Ou posez votre question : « Pourquoi… ? »'
-              : 'Or ask your own: "Why did that happen?"',
-            lang
-          )}
+              : 'Or ask your own: "Why did that happen?"'
+          }
           className="flex-1 min-h-[48px] px-3.5 py-2 rounded-xl bg-white border-2 border-[#1B1B1F]/40 text-base text-[#1B1B1F] focus:outline-2 focus:outline-[#1F2A6B]"
         />
         <button
@@ -263,26 +255,25 @@ export function CoachPanel({
         >
           {activeQuestion && (
             <div className="text-xs font-bold text-[#1F2A6B]">
-              {lang === 'fr' ? 'Votre question :' : 'Your question:'}{' '}
-              {localizeQuotes(sanitizeUntrustedDisplayText(activeQuestion), lang, true)}
+              {lang === 'fr' ? 'Votre question :' : 'Your question:'} «{' '}
+              {sanitizeUntrustedDisplayText(activeQuestion)} »
             </div>
           )}
 
           <div className="space-y-1.5 text-[17px] text-[#1B1B1F]">
             {coachAnswer.answerLines.map((line, i) => (
-              <p key={i}>{localizeQuotes(sanitizeUntrustedDisplayText(line), lang)}</p>
+              <p key={i}>{sanitizeUntrustedDisplayText(line)}</p>
             ))}
           </div>
 
           <div className="bg-[#2E7D4F]/10 border border-[#2E7D4F] rounded-xl p-2.5 text-sm font-bold text-[#1F2A6B]">
-            💡 {localizeQuotes(sanitizeUntrustedDisplayText(coachAnswer.keyTakeaway), lang)}
+            💡 {sanitizeUntrustedDisplayText(coachAnswer.keyTakeaway)}
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#1B1B1F]/10 text-xs font-semibold text-[#1B1B1F]/75">
             <span>
-              {localizeQuotes(
-                sanitizeUntrustedDisplayText(coachAnswer.noFinancialAdviceDisclaimer),
-                lang
+              {sanitizeUntrustedDisplayText(
+                coachAnswer.noFinancialAdviceDisclaimer
               )}
             </span>
             <span className="font-bold text-[#2E7D4F]">

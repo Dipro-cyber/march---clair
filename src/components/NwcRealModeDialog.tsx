@@ -14,7 +14,6 @@ import {
 } from 'lucide-react';
 import { Language } from '../data/content';
 import { sanitizeUntrustedDisplayText } from '../shared/aiCharacters';
-import { localizeQuotes } from '../shared/localizeQuotes';
 
 export type WalletMode = 'practice' | 'real';
 
@@ -448,11 +447,8 @@ export function NwcRealModeDialog({
             </div>
 
             <p className="text-base font-bold text-[#1B1B1F]">
-              {localizeQuotes(
-                sanitizeUntrustedDisplayText(
-                  lang === 'fr' ? checkResult.messageFr : checkResult.messageEn
-                ),
-                lang
+              {sanitizeUntrustedDisplayText(
+                lang === 'fr' ? checkResult.messageFr : checkResult.messageEn
               )}
             </p>
 

@@ -799,6 +799,65 @@ test('Offline Practice Mode Wallet: client-side SimWallet fallback executes all 
   assert.equal(ok4.code, 'PAID');
 });
 
+test('QR Code: uqr encodes a standards-compliant square matrix with finder patterns for BOLT11 strings', async () => {
+  const { encode } = await import('uqr');
+  const matrix = encode('lntb2500n1ptestmarcheeclair', { ecc: 'M', border: 2 });
+  assert.ok(matrix.size >= 25);
+  assert.equal(matrix.data.length, matrix.size);
+  assert.equal(matrix.data[0].length, matrix.size);
+  // Top-left finder pattern dark corner inside the 2-module quiet zone
+  assert.equal(matrix.data[2][2], true);
+  assert.equal(matrix.data[0][0], false);
+});
+
+test('BOLT11 Preview: decodeBolt11Preview decodes network prefix and satoshi amount accurately', async () => {
+  const { decodeBolt11Preview } = await import('./bolt11Preview');
+
+  const testnet = decodeBolt11Preview('lntb2500n1ptestinvoice');
+  assert.equal(testnet.network, 'testnet');
+  assert.equal(testnet.amountSats, 250);
+  assert.equal(testnet.isMainnet, false);
+
+  const signet = decodeBolt11Preview('lntbs10u1pmutinynet');
+  assert.equal(signet.network, 'signet');
+  assert.equal(signet.amountSats, 1000);
+  assert.equal(signet.isMainnet, false);
+
+  const regtest = decodeBolt11Preview('lnbcrt500n1plocal');
+  assert.equal(regtest.network, 'regtest');
+  assert.equal(regtest.amountSats, 50);
+  assert.equal(regtest.isMainnet, false);
+
+  const mainnet = decodeBolt11Preview('lnbc1000n1preal');
+  assert.equal(mainnet.network, 'mainnet');
+  assert.equal(mainnet.amountSats, 100);
+  assert.equal(mainnet.isMainnet, true);
+});
+
+test('WalletSessionStore: isolates SimWallet and NwcWallet instances across concurrent browser sessions', async () => {
+  const { WalletSessionStore } = await import('../server/sessionStore');
+  const store = new WalletSessionStore({ maxSessions: 10, ttlMs: 60_000 });
+
+  const first = store.getOrCreate();
+  const second = store.getOrCreate('invalid-cookie-value');
+  assert.equal(first.isNew, true);
+  assert.equal(second.isNew, true);
+  assert.match(first.session.id, /^[a-f0-9]{32}$/);
+  assert.notEqual(first.session.id, second.session.id);
+
+  // Returning with valid session cookie reuses the exact session
+  const reuseFirst = store.getOrCreate(first.session.id);
+  assert.equal(reuseFirst.isNew, false);
+  assert.equal(reuseFirst.session.simWallet, first.session.simWallet);
+
+  // Mutating session A does not leak into session B
+  const invA = first.session.simWallet.createInvoice(250, 'Mangues A', 300);
+  first.session.simWallet.payInvoice(invA.id);
+  assert.equal(first.session.simWallet.getBalance(), 1450);
+  assert.equal(second.session.simWallet.getBalance(), 1200);
+  assert.notEqual(first.session.nwcWallet, second.session.nwcWallet);
+});
+
 
 
 

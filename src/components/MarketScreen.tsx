@@ -41,7 +41,7 @@ import {
   sanitizeUntrustedDisplayText,
 } from '../shared/aiCharacters';
 import { deriveCustomerSceneMood } from '../shared/gameMechanics';
-import { localizeQuotes } from '../shared/localizeQuotes';
+import { decodeBolt11Preview } from '../shared/bolt11Preview';
 import {
   playCoinLandingSound,
   playConfusedOutcomeSound,
@@ -172,6 +172,8 @@ export function MarketScreen({
 
   // Lesson 2 state
   const [latePaymentAttempted, setLatePaymentAttempted] = useState<boolean>(false);
+  const [lesson2SecondsLeft, setLesson2SecondsLeft] = useState<number>(60);
+  const [lesson2TotalSeconds, setLesson2TotalSeconds] = useState<number>(60);
 
   // Lesson 3 state: Fees & Speed comparison
   const [comparison, setComparison] = useState<PaymentComparison | null>(null);
@@ -298,6 +300,44 @@ export function MarketScreen({
     soundEnabled,
     onWalletUpdated,
   ]);
+
+  // Lesson 2 live countdown timer: ticks every second on PENDING invoice and auto-expires at 0
+  useEffect(() => {
+    if (
+      activeLesson !== 2 ||
+      !currentInvoice ||
+      currentInvoice.status !== 'PENDING'
+    ) {
+      return;
+    }
+
+    const totalSec = Math.max(
+      1,
+      Math.min(60, Math.round((currentInvoice.expiresAt - currentInvoice.createdAt) / 1000))
+    );
+    setLesson2TotalSeconds(totalSec);
+
+    const computeLeft = () =>
+      Math.max(0, Math.ceil((currentInvoice.expiresAt - Date.now()) / 1000));
+
+    const initialLeft = Math.min(totalSec, computeLeft());
+    setLesson2SecondsLeft(initialLeft);
+    if (initialLeft === 0) {
+      handleSimulateExpiry();
+      return;
+    }
+
+    const tick = setInterval(() => {
+      const next = Math.min(totalSec, computeLeft());
+      setLesson2SecondsLeft(next);
+      if (next <= 0) {
+        clearInterval(tick);
+        handleSimulateExpiry();
+      }
+    }, 1000);
+
+    return () => clearInterval(tick);
+  }, [activeLesson, currentInvoice?.id, currentInvoice?.status, currentInvoice?.expiresAt]);
 
   async function handleCreateInvoice(e: React.FormEvent) {
     e.preventDefault();
@@ -910,7 +950,7 @@ export function MarketScreen({
                   />
                   <div>
                     <div className="font-display font-extrabold text-lg text-[#1F2A6B]">
-                      {localizeQuotes(sanitizeUntrustedDisplayText(activeDialogue.customerName), lang)}
+                      {sanitizeUntrustedDisplayText(activeDialogue.customerName)}
                     </div>
                     <div className="text-sm font-semibold text-[#1B1B1F]/75">
                       {lesson.customerRole[lang]}
@@ -976,12 +1016,12 @@ export function MarketScreen({
                         : ''
                     }
                   >
-                    {localizeQuotes(sanitizeUntrustedDisplayText(line), lang, true)}
+                    « {sanitizeUntrustedDisplayText(line)} »
                   </p>
                 ))}
 
                 <p className="pt-1 border-t border-[#1B1B1F]/15 text-sm font-bold text-[#1F2A6B]">
-                  💡 {localizeQuotes(sanitizeUntrustedDisplayText(activeDialogue.conceptHint), lang)}
+                  💡 {sanitizeUntrustedDisplayText(activeDialogue.conceptHint)}
                 </p>
               </div>
             </div>
@@ -1117,7 +1157,7 @@ export function MarketScreen({
                       className="w-5 h-5 text-[#D9582B] shrink-0"
                       aria-hidden="true"
                     />
-                    <span>{localizeQuotes(sanitizeUntrustedDisplayText(errorMsg), lang)}</span>
+                    <span>{sanitizeUntrustedDisplayText(errorMsg)}</span>
                   </div>
                 )}
 
@@ -1246,7 +1286,7 @@ export function MarketScreen({
                       </span>
                       <div className="font-display font-extrabold text-xl text-[#1B1B1F] tabular-nums">
                         {currentInvoice.amountSats} sats ·{' '}
-                        {localizeQuotes(sanitizeUntrustedDisplayText(currentInvoice.memo), lang)}
+                        {sanitizeUntrustedDisplayText(currentInvoice.memo)}
                       </div>
                     </div>
 
@@ -1295,6 +1335,7 @@ export function MarketScreen({
                       paymentRequest={currentInvoice.paymentRequest}
                       expired={currentInvoice.status === 'EXPIRED'}
                       paid={currentInvoice.status === 'PAID'}
+                      lang={lang}
                     />
 
                     <div className="flex-1 w-full space-y-2.5">
@@ -1308,6 +1349,35 @@ export function MarketScreen({
                           currentInvoice.paymentRequest
                         )}
                       </div>
+                      {(() => {
+                        const preview = decodeBolt11Preview(currentInvoice.paymentRequest);
+                        const isSimulatedInvoice = currentInvoice.id.startsWith('inv_');
+                        const isDangerMainnet = !isSimulatedInvoice && preview.isMainnet;
+                        const labelText = isSimulatedInvoice
+                          ? lang === 'fr'
+                            ? `Mode Pratique · simulé (${currentInvoice.amountSats} sats)`
+                            : `Practice Mode · simulated (${currentInvoice.amountSats} sats)`
+                          : `${preview.networkLabel[lang]}${
+                              preview.amountSats !== null
+                                ? ` · ${preview.amountSats} sats`
+                                : ''
+                            }`;
+                        return (
+                          <div
+                            data-testid="bolt11-preview-badge"
+                            className={`rounded-xl px-3 py-1.5 border text-xs font-bold inline-flex flex-wrap items-center gap-1.5 ${
+                              isDangerMainnet
+                                ? 'bg-[#D9582B]/15 border-[#D9582B] text-[#9E3410]'
+                                : 'bg-white border-[#1F2A6B]/30 text-[#1F2A6B]'
+                            }`}
+                          >
+                            <span>
+                              {lang === 'fr' ? 'Décodé :' : 'Decoded:'}
+                            </span>
+                            <span className="tabular-nums">{labelText}</span>
+                          </div>
+                        );
+                      })()}
                       <div className="flex flex-wrap gap-2">
                         <button
                           type="button"
@@ -1401,19 +1471,55 @@ export function MarketScreen({
                     )}
 
                   {activeLesson === 2 && currentInvoice.status === 'PENDING' && (
-                    <button
-                      type="button"
-                      disabled={isLoading}
-                      onClick={handleSimulateExpiry}
-                      className="w-full min-h-[52px] px-5 py-3 rounded-2xl bg-[#D9582B] hover:bg-[#c0481f] text-[#FFF6E5] border-2 border-[#1B1B1F] font-display font-bold text-lg inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer"
-                    >
-                      <Clock className="w-5 h-5 shrink-0" aria-hidden="true" />
-                      <span>
-                        {lang === 'fr'
-                          ? '2. Moussa attend trop longtemps → Faire expirer'
-                          : '2. Moussa waits too long → Expire invoice'}
-                      </span>
-                    </button>
+                    <div className="space-y-3">
+                      <div
+                        data-testid="lesson2-countdown"
+                        className="bg-white border-2 border-[#D9582B]/50 rounded-xl p-3 space-y-2"
+                        aria-live="polite"
+                      >
+                        <div className="flex items-center justify-between text-sm font-bold text-[#1B1B1F]">
+                          <span className="inline-flex items-center gap-1.5 text-[#D9582B]">
+                            <Clock className="w-4 h-4 shrink-0" aria-hidden="true" />
+                            <span>
+                              {lang === 'fr'
+                                ? 'Expiration dans :'
+                                : 'Expires in:'}
+                            </span>
+                          </span>
+                          <span
+                            data-testid="lesson2-countdown-value"
+                            className="font-mono font-extrabold text-base text-[#1F2A6B] tabular-nums"
+                          >
+                            {String(Math.floor(lesson2SecondsLeft / 60)).padStart(2, '0')}:
+                            {String(lesson2SecondsLeft % 60).padStart(2, '0')}
+                          </span>
+                        </div>
+                        <div className="w-full h-3 rounded-full bg-[#E7DFCE] overflow-hidden border border-[#1B1B1F]/20">
+                          <div
+                            className="h-full bg-[#D9582B] transition-all duration-1000 ease-linear motion-reduce:transition-none"
+                            style={{
+                              width: `${Math.max(
+                                0,
+                                Math.min(100, (lesson2SecondsLeft / lesson2TotalSeconds) * 100)
+                              )}%`,
+                            }}
+                          />
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={isLoading}
+                        onClick={handleSimulateExpiry}
+                        className="w-full min-h-[52px] px-5 py-3 rounded-2xl bg-[#D9582B] hover:bg-[#c0481f] text-[#FFF6E5] border-2 border-[#1B1B1F] font-display font-bold text-lg inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer"
+                      >
+                        <Clock className="w-5 h-5 shrink-0" aria-hidden="true" />
+                        <span>
+                          {lang === 'fr'
+                            ? '2. Moussa attend trop longtemps → Faire expirer'
+                            : '2. Moussa waits too long → Expire invoice'}
+                        </span>
+                      </button>
+                    </div>
                   )}
 
                   {activeLesson === 2 &&
@@ -1555,7 +1661,7 @@ export function MarketScreen({
                       : 'bg-[#F2B01E]/25 border-[#1F2A6B] text-[#1B1B1F]'
                   }`}
                 >
-                  {localizeQuotes(statusBanner.text, lang)}
+                  {statusBanner.text}
                 </div>
               )}
             </div>

@@ -1,5 +1,4 @@
 import type { Request, Response, NextFunction } from 'express';
-import { localizeQuotes } from '../shared/localizeQuotes';
 
 /**
  * Scrubs secrets, NWC connection strings, hex keys, API keys, BOLT11 invoices,
@@ -107,8 +106,8 @@ export function detectMainnetInNwcUri(rawUrl: string): {
     ) {
       return {
         isMainnet: true,
-        reasonFr: `Portefeuille Mainnet refusé : le paramètre ${localizeQuotes(`network=${networkParam}`, 'fr', true)} indique le réseau Bitcoin principal (vrai argent). Marché Éclair n’accepte que les réseaux de TEST (testnet, signet, mutinynet). N’utilisez jamais vos vraies économies.`,
-        reasonEn: `Mainnet connection string refused: parameter ${localizeQuotes(`network=${networkParam}`, 'en', true)} indicates Bitcoin Mainnet (real funds). Marché Éclair only accepts TEST networks (testnet, signet, mutinynet). Never use real savings.`,
+        reasonFr: `Portefeuille Mainnet refusé : le paramètre « network=${networkParam} » indique le réseau Bitcoin principal (vrai argent). Marché Éclair n’accepte que les réseaux de TEST (testnet, signet, mutinynet). N’utilisez jamais vos vraies économies.`,
+        reasonEn: `Mainnet connection string refused: parameter "network=${networkParam}" indicates Bitcoin Mainnet (real funds). Marché Éclair only accepts TEST networks (testnet, signet, mutinynet). Never use real savings.`,
       };
     }
 
@@ -122,14 +121,10 @@ export function detectMainnetInNwcUri(rawUrl: string): {
       ) {
         return {
           isMainnet: true,
-          reasonFr: localizeQuotes(
-            'Portefeuille Mainnet refusé : l’adresse du relais indique explicitement "mainnet". Utilisez uniquement un portefeuille sur un réseau de TEST (testnet, signet, mutinynet).',
-            'fr'
-          ),
-          reasonEn: localizeQuotes(
+          reasonFr:
+            'Portefeuille Mainnet refusé : l’adresse du relais indique explicitement « mainnet ». Utilisez uniquement un portefeuille sur un réseau de TEST (testnet, signet, mutinynet).',
+          reasonEn:
             'Mainnet connection string refused: the relay URL explicitly indicates "mainnet". Only use a wallet on a TEST network (testnet, signet, mutinynet).',
-            'en'
-          ),
         };
       }
     }

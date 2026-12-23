@@ -120,7 +120,7 @@ This document defines the assets we protect, the threat actors we consider, the 
 - **How it could happen**:
   - A learner copies an NWC connection string from a real Mainnet Lightning wallet instead of a test-network wallet.
 - **What the app does about it**:
-  - **Prominent Bilingual Warning**: The Real Mode dialog displays a high-contrast warning banner at the top: *“Use a wallet on a TEST network with a tiny balance. Never use real savings.”*
+  - **Prominent Bilingual Warning**: The Real Mode dialog displays a high-contrast warning banner at the top: *"Use a wallet on a TEST network with a tiny balance. Never use real savings."*
   - **Layer 1 — URI Mainnet Refusal (`detectMainnetInNwcUri`)**: Before opening any socket, `validateNwcConnectionString()` checks for `network=mainnet`, `network=bitcoin`, `chain=mainnet`, `env=prod/production`, or `mainnet` relay hostnames/paths, and immediately refuses with `failureCategory: 'mainnet_refused'`.
   - **Layer 2 — NIP-47 `get_info` Mainnet Refusal (`isMainnetNetworkName`)**: During `runConnectionCheck()`, the server queries `get_info`. If the wallet reports `network: "mainnet"` (or `"bitcoin"`), the connection is immediately closed, refused with `failureCategory: 'mainnet_refused'`, and never stored in memory.
   - **Layer 3 — BOLT11 Mainnet Prefix Refusal (`isMainnetBolt11Invoice`)**: When `createInvoice()` is called in Lesson 1, if the wallet returns a BOLT11 string starting with `lnbc` (Mainnet) instead of `lntb` (Testnet), `lntbs` (Signet), or `lnbcrt` (Regtest), `NwcWallet` immediately disconnects the wallet and refuses to display the invoice.

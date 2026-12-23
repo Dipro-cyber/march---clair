@@ -1,9 +1,12 @@
-const CACHE_NAME = 'marche-eclair-offline-v1';
+const CACHE_NAME = 'marche-eclair-offline-v2';
 const APP_SHELL_URLS = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
   '/icon.svg',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/apple-touch-icon.png',
 ];
 
 self.addEventListener('install', (event) => {

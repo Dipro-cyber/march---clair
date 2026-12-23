@@ -344,7 +344,7 @@ export function AnimatedMarketStage({
       {/* Stage Floor with Stall on Left and Walking Customer on Right */}
       <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end bg-[#FFFDF9] border-2 border-[#1B1B1F]/25 rounded-2xl p-3">
         <div className="sm:col-span-7">
-          <LazyStallIllustration stallId={stallId} className="w-full h-36 sm:h-40" />
+          <LazyStallIllustration stallId={stallId} lang={lang} className="w-full h-36 sm:h-40" />
         </div>
 
         <div className="sm:col-span-5 flex flex-col items-center justify-end">

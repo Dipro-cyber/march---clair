@@ -1,5 +1,4 @@
 import { Language } from '../data/content';
-import { localizeQuotes } from './localizeQuotes';
 import {
   Invoice,
   NetworkState,
@@ -34,7 +33,7 @@ export function translateServerError(
   rawError: string | undefined | null,
   lang: Language
 ): string {
-  const cleaned = sanitizeErrorText(localizeQuotes(rawError || '', lang));
+  const cleaned = sanitizeErrorText(rawError || '');
   if (!cleaned) {
     return lang === 'fr'
       ? 'Une erreur inattendue est survenue. Veuillez réessayer.'

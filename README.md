@@ -1,115 +1,197 @@
-# Marché Éclair
+# Marché Éclair ⚡
 
-Marché Éclair is a French and English market game that teaches first-time users how to receive Bitcoin Lightning payments. Its primary user is a market vendor in West Africa learning on a phone that may have intermittent connectivity. At a busy stall, a vendor needs to know how to request the right amount, confirm that the payment arrived, and recognize a misleading screenshot or message.
+**Learn Bitcoin's Lightning Network behind a market stall.**  
+*Apprendre le réseau Bitcoin Lightning derrière un étal au marché.*
 
+<<<<<<< HEAD
 Players run a stall and work through six short lessons on receiving payments, invoice expiry, fees and speed, channel liquidity, routing, and scams. Each lesson pairs an interactive scenario with a two-question check. The game includes a glossary, a Friendly Coach, and a progress screen.
 ## Run locally with one command
+=======
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
-From the repository root, run the following with Docker and Docker Compose running.
+---
+>>>>>>> 6d0aa4a (Add QR code, session isolation, countdown timer, certificate, and PWA polish)
 
-```sh
-docker compose up
-```
+## 1. The Problem & Primary User
 
-With Node.js 24 and npm installed, you can use the npm launcher.
+### The Problem
+Most Bitcoin and Lightning Network learning tools are built around financial trading charts, command-line wallets, or English-only technical manuals. For someone encountering digital sats for the first time, concepts like *invoices*, *expiry*, *inbound channel liquidity*, *multi-hop routing*, and *phishing scams* feel abstract and intimidating—leading either to fear of trying or costly mistakes when moving straight to real wallets.
 
-```sh
-npm run judge
-```
+### Primary User
+A young adult or small market vendor in West Africa using a **mid-range Android phone** on **slow, expensive mobile data**, who has **never used Bitcoin** before.
 
-Both commands install dependencies, build the app, and serve it at [http://localhost:3000](http://localhost:3000). The first run needs internet access to fetch dependencies. Choose a language and stall, then start Lesson 1 in Practice Mode.
+- **Languages:** Bilingual **French (default)** and **English** toggle across every screen, lesson, quiz, glossary tip, and error message.
+- **Plain Language First:** Zero assumed jargon; every technical term (*sats*, *invoice*, *expiry*, *fees*, *confirmation*, *channels*, *liquidity*, *routing*, *safety/keys*) is explained the first time it appears using everyday market analogies.
+- **Zero Financial Risk:** Starts in deterministic **Practice Mode** with play-money sats before ever offering an optional **Real Mode (test network only)**.
 
-### Environment variables
+---
 
-| Variable | Purpose |
-| --- | --- |
-| `GEMINI_API_KEY` | Optional server-side key for live dialogue and Coach answers. The game uses scripted responses when the key is empty or Gemini is unavailable. Set it in your shell or copy [`.env.example`](.env.example) to `.env` and fill it in. Both judge launchers read `.env`. |
-| `NODE_ENV` | The judge launchers set this to `production` to serve the built frontend. |
-| `DISABLE_HMR` | Development only. Set to `true` in the shell before `npm run dev` to turn off Vite’s file watching and hot reload. |
+## 2. What the App Does
 
-Enter your Nostr Wallet Connect (NWC) credential only in the Real Mode dialog.
+**Marché Éclair** turns Lightning concepts into 6 hands-on market scenarios behind your choice of three stalls (**Fruit**, **Fabric**, or **Phone Credit**):
 
-## Architecture
+1. **Lesson 1 — Get Paid (`Invoice`, `Sats`):** Create a Lightning invoice (QR code + BOLT11 string), show it to customer Amina, watch her pay, and see your sats purse update with animated coins.
+2. **Lesson 2 — Expired Invoice (`Expiry`):** Moussa waits too long to pay; trigger expiration and see how expiry protects your stall without losing funds.
+3. **Lesson 3 — Fees & Speed (`Fees`, `Confirmation`):** Compare a Lightning payment (instant, 1 sat fee) side-by-side with an on-chain Bitcoin transaction (~30 min, high fee) using two comparison bars.
+4. **Lesson 4 — Channels & Liquidity (`Channels`, `Liquidity`):** Ibrahim tries to pay 600 sats when your channel only has 300 sats of inbound receiving capacity; resolve it by topping up the channel (+500 sats) or issuing a smaller 300-sat invoice.
+5. **Lesson 5 — Routing (`Routing`):** Watch Koffi's payment hop across two intermediate nodes with an animated path showing the tiny fee earned at each hop.
+6. **Lesson 6 — Scams (`Safety`, `Keys`):** Spot 3 counter scams (wrong-amount fake invoice, "pay first to receive" trick, phishing link) and learn the red flags before touching real funds.
+
+**Game & Learning Loop Features:**
+- **Market Street Progress Map:** 6 stall nodes (`locked`, `unlocked`, `completed`) awarding **1–3 stars** based on 2-question check scores and hints used.
+- **Lesson Card & Progress:** Each lesson ends with a 2-question comprehension check, a **"What You Learned"** takeaway card, and `localStorage` persistence (no database or sign-up required).
+- **Gemini Customer & Friendly Coach (Server-Side):** Optional AI customer lines and a non-financial-advice Coach answering *"Why did that happen?"*—with an 8s timeout, bounded 429/5xx retries, instant deterministic scripted fallback, and a **Data Saver** toggle that keeps AI completely off.
+- **Optional Synthesized Sound Effects:** WebAudio chime/coin SFX, **off by default**, zero audio file downloads.
+
+---
+
+## 3. Architecture Diagram
 
 ```mermaid
 flowchart LR
-    subgraph Browser
-        UI["React game and six lessons"]
-        Storage["Local storage for progress and settings"]
-        SW["Service worker and asset cache"]
-        LocalSim["Offline Practice SimWallet"]
-        UI --> Storage
-        SW -->|Cached app assets| UI
-        UI -->|Offline Practice| LocalSim
+    User["Vendor / Learner Browser<br/>(PWA · French / English · Offline SW)"]
+
+    subgraph Client["React 19 + Vite Client (Code-Split)"]
+        Home["Home Screen<br/>(Stall & Language)"]
+        Market["Market Screen<br/>(Lessons 1–6 + SVG Stage)"]
+        Fallback["Client SimWallet Fallback<br/>(Offline Practice Mode)"]
+        SW["Service Worker (/sw.js)<br/>Caches App Shell & Chunks"]
     end
 
-    subgraph Server["Node.js and Express"]
-        API["Static build and validated API routes"]
-        Sim["In-memory Practice SimWallet"]
-        NWC["In-memory NWC wallet adapter"]
-        Coach["Dialogue and Coach with scripted fallback"]
-        API -->|Online Practice| Sim
-        API -->|Lesson 1 Real Mode| NWC
-        API -->|Optional AI requests| Coach
+    subgraph Server["Express Backend (server.ts · Zod + Rate Limiter + CSP)"]
+        API["/api/wallet/* · /api/nwc/* · /api/ai/*"]
+        WalletIf["Wallet Interface<br/>{ createInvoice, lookupInvoice, getBalance }"]
+        SimW["SimWallet<br/>(3-Node Deterministic Sim)"]
+        NwcW["NwcWallet<br/>(NIP-47 · RAM Session Only)"]
+        Gemini["Gemini Service<br/>(Customer + Friendly Coach)"]
     end
 
-    UI <-->|Same-origin HTTP| API
-    NWC <-->|NIP-47 over secure WebSocket| Relay["Nostr relay"]
-    Relay <--> Wallet["Receiving test wallet"]
-    Payer["Second test wallet"] -->|Test Lightning payment| Wallet
-    Coach <-->|Optional server-side API| Gemini["Gemini"]
+    Relay["Nostr Relay + Testnet Wallet<br/>(make_invoice, lookup_invoice, get_balance)"]
+    LLM["Google Gemini API<br/>(Server-Side GEMINI_API_KEY)"]
+
+    User --> Home
+    Home --> Market
+    Market -->|Online| API
+    Market -->|Offline Data Drop| Fallback
+    SW -.->|Caches| Client
+    API --> WalletIf
+    WalletIf --> SimW
+    WalletIf --> NwcW
+    API --> Gemini
+    NwcW <-->|WSS Outbound| Relay
+    Gemini <-->|HTTPS| LLM
 ```
 
-## Practice Mode and Real Mode
+---
 
-| Mode | What happens |
-| --- | --- |
-| **Practice Mode** | The default for all six lessons. SimWallet creates and settles simulated invoices with play sats. Credentials and external wallets are unnecessary. |
-| **Real Mode (test network only)** | Lesson 1 creates a test Lightning invoice through NWC and checks for settlement after a second test wallet pays it. Lessons 2–6 use the simulator. The app receives test payments and blocks outbound payment methods. |
+## 4. Quick Setup (Single Command)
 
-### How to test Real Mode safely
+### Option A: Docker Compose (Recommended for Judges)
+```bash
+docker compose up --build
+```
+Then open **[http://localhost:3000](http://localhost:3000)**.
 
-1. Use your own local instance on a trusted machine. Docker publishes the app only on loopback. With the npm launcher, keep port 3000 private while testing. Prepare an NWC-capable receiving wallet and a second, funded test wallet on the same Lightning test network. Verify the network in both wallets and use a tiny test balance.
-2. Create a short-lived NWC connection restricted to `make_invoice`, `lookup_invoice`, and `get_balance`. The connection check may also query `get_info` if the wallet supports it. Leave spending permissions disabled. The app server needs outbound `wss://` access to the wallet’s Nostr relay.
-3. Open **Real Mode (Test network only · NWC)**, paste the connection string, and select **Run connection check**. On success choose **Connect Real Mode (Lesson 1)** and open Lesson 1.
-4. Create an invoice and copy its BOLT11 string into the second wallet. The invoice graphic is illustrative. Verify the network and amount in the paying wallet before sending test sats. The game polls for settlement. Confirm that the invoice shows as paid in the game and that the receiving wallet shows the payment.
-5. Select **Clear from session memory** in the NWC dialog, then revoke the temporary connection in the receiving wallet.
+### Option B: Single `npm` Command (Local Node.js 20+)
+```bash
+npm install && npm run play
+```
+*(Or run `npm run dev` for development mode with Vite middleware on port 3000, or run unit tests with `npm test`.)*
 
-The existing tests cover simulated payments, NWC with a stub client, and mainnet refusal checks without wallet credentials. After dependencies are installed, run `node --import tsx --test src/shared/simWallet.test.ts`.
+---
 
-## Design for low bandwidth
+## 5. Environment Variables
 
-- The installable web app caches its shell and assets via a service worker. Open it online first and let the lesson assets load. Once cached, Practice Mode can run with a browser-side simulator and scripted text during connectivity loss.
-- The first view loads ahead of the lesson and illustration chunks. The game uses code splitting, lightweight SVGs, and local storage for settings and progress.
-- **Data Saver** uses built-in customer dialogue and Coach answers, skipping AI requests. Try it after the first online load, then turn off networking and replay a Practice lesson to see the fallback.
+Copy `.env.example` to `.env` if needed (none are mandatory for Practice Mode):
 
-## Security
+| Variable | Required? | Purpose |
+| :--- | :--- | :--- |
+| `GEMINI_API_KEY` | Optional | Enables server-side AI Customer dialogue & Friendly Coach. When omitted or in **Data Saver** mode, the app falls back instantaneously to bilingual scripted dialogues. |
+| `APP_URL` | Optional | Hosted application URL (e.g. `http://localhost:3000` or Cloud Run URL) for self-reference. |
+| `PORT` | Optional | HTTP server port (defaults to `3000`). |
 
-Real Mode keeps the NWC credential in server memory and clears it on explicit disconnect. The app checks for mainnet indicators in the URI, wallet metadata when available, and the invoice prefix. It disables NWC spending methods. API protections include schema validation, rate limits, log redaction, and security headers. Gemini receives lesson context and, for the Coach, the learner’s submitted question. It has no wallet access. See the [threat model](THREAT_MODEL.md) for details and residual risks.
+> Never put secrets in `VITE_*` variables or client code. All API keys and NWC secrets stay strictly on the server.
 
-## Limitations
+---
 
-- This is an educational prototype. Wallet state is shared within a server process, and the app has no accounts or isolated learner sessions. Use a private local instance for Real Mode.
-- Offline play depends on a completed online load and browser cache retention. Progress is tied to that browser. Clearing site data erases it.
-- Real Mode relies on reachable test wallets and a Nostr relay. The initial mainnet check depends in part on metadata the wallet may omit. The external wallet verifies the BOLT11 invoice and displays the amount. Copy and paste is the payment handoff for the demo.
-- Simulation outcomes are scripted examples. Live Lightning fees, routing, and timing vary, and optional AI explanations can be imprecise.
+## 6. Practice Mode vs Real Mode
 
-## Metrics to track
+| Feature | Practice Mode (`SimWallet`) | Real Mode (`NwcWallet` · Testnet Only) |
+| :--- | :--- | :--- |
+| **Underlying Engine** | Deterministic 3-node simulated Lightning network in memory | Nostr Wallet Connect (NIP-47) via `@getalby/sdk/nwc` |
+| **Money Used** | Play-money sats (`1,200` initial balance) | **Test-network sats only** (Testnet / Signet / Mutinynet) |
+| **Lessons Covered** | All 6 lessons (1–6) | **Lesson 1** (create real invoice, scan QR, poll `lookup_invoice`) |
+| **Works Offline?** | Yes (Service Worker + browser `SimWallet` fallback) | No (requires outbound `wss://` to Nostr relay) |
+| **Allowed Methods** | Full simulation (expiry, capacity, multi-hop) | **Least privilege only:** `make_invoice`, `lookup_invoice`, `get_balance` (`pay_invoice` is disabled and never requested) |
 
-These are proposed pilot measures. The prototype stores individual progress locally. Aggregate analytics and pilot results are still pending.
+---
 
-| Metric | How to measure it |
-| --- | --- |
-| Lessons completed | Count distinct lesson completions per learner. Record completion after both questions in the lesson check are answered. |
-| Scam-quiz accuracy | Divide correct first answers in the Lesson 6 quiz by all first answers submitted. Review each question separately to identify misconceptions. |
-| Drop-off per lesson | Among learners who start a given lesson, measure the share who have yet to complete it by the end of a defined follow-up period. |
+## 7. How to Test Real Mode Safely
 
-## Next iteration
+1. Create a wallet on a **Bitcoin test network** (such as Mutinynet, Signet, or Bitcoin Testnet—for example via an Alby/Mutinynet test faucet) with a **tiny test balance**. **Never use a Mainnet wallet or real savings.**
+2. Mint an NWC connection URI restricted to **read/receive permissions only** (`make_invoice`, `lookup_invoice`, `get_balance`)—do **not** grant `pay_invoice` or spending budget.
+3. Click **`⚡ Mode Réel (Réseau de test uniquement · NWC)`** in the footer or Market top bar.
+4. Paste the `nostr+walletconnect://...` string and click **Run connection check** to verify connectivity without saving, or connect for the current server RAM session.
+5. Open **Lesson 1**, create an invoice (e.g., `25 sats`), scan the QR or copy the BOLT11 string into a **second test wallet**, and pay it. Marché Éclair polls `lookup_invoice` every 3 seconds and celebrates with coins dropping into your stall purse when settled.
+6. **If outbound WebSockets are blocked by a sandboxed host:** The connection check detects blocked `wss://` relay traffic explicitly and displays instructions to run locally (`npm run play` / `docker compose up`) or deploy to Google Cloud Run.
 
-Pilot the game with first-time vendors in both languages on low-cost phones and intermittent connections. With consent, collect the proposed measures and observe whether learners verify the amount and settlement independently. Use the results to revise confusing lessons. Improve cache reliability, make the Real Mode invoice QR scannable, and isolate wallet sessions before a shared deployment.
+---
 
-## Credits and license
+## 8. Design for Low Bandwidth & Mid-Range Android Phones
 
-The concept was inspired by the idea of making payments understandable through a game. No code was reused from that inspiration.
+- **Small First-Load Bundle:**
+  - Critical path for the initial Home view is **111.84 KB gzipped** (`375.90 KB` raw across HTML, CSS, React 19 production runtime, icons, and app shell).
+  - Heavy modules (`MarketScreen`, `LessonCardScreen`, `ProgressScreen`, `NwcRealModeDialog`, `Lesson6ScamPanel`, `LessonVisuals`, SVG illustrations, and `zod` AI schemas) are code-split with `React.lazy` and loaded on demand.
+- **Zero Photos, Zero Heavy Libraries:** All stall scenes, customer characters, QR codes, and routing diagrams are inline SVGs and pure CSS transforms (`< 600ms`, respecting `prefers-reduced-motion`). No Phaser, Three.js, or video/audio downloads.
+- **Offline-First Practice Mode:** Service Worker (`/sw.js`) caches the shell and lesson chunks after the first visit, paired with a client-side `SimWallet` fallback so mobile data drops never interrupt learning.
+- **Data Saver Mode:** One toggle disables all Gemini API calls immediately and switches to zero-byte local scripted dialogues.
+- **Accessibility:** `17px+` body text, `48px+` tap targets, AA contrast warm palette (`#FFF6E5`, `#1F2A6B`, `#D9582B`, `#F2B01E`, `#2E7D4F`), skip-to-main-content link, `:focus-visible` rings, `Escape`-dismissible dialogs, and icon + text badges (never color alone).
 
-The project’s original contributions are available under the [MIT License](LICENSE). Existing file-level license notices continue to apply where present.
+---
+
+## 9. Security Summary
+
+A full security review is documented in **[`THREAT_MODEL.md`](./THREAT_MODEL.md)**. Key controls enforced in code:
+
+- **Strict `.strict()` Zod Validation** on every API route (`server.ts`) rejecting unexpected keys, oversized memos, and PII patterns (phone numbers / emails).
+- **Mainnet Refusal Guardrails:** Refuses NWC strings, relay network info (`bitcoin`/`mainnet`), and returned invoices starting with `lnbc` (disconnected immediately with `MAINNET_REFUSED`).
+- **Session-RAM NWC Secret Handling:** Connection strings live only in server RAM during the session—never in `localStorage`, browser storage, logs, or Gemini prompts.
+- **Global Log Scrubber:** Intercepts stdout/stderr logging to redact `nostr+walletconnect://`, `secret=`, hex keys, `nsec1`, `AIza`, BOLT11 strings, emails, and phone numbers.
+- **Per-IP Rate Limiting & Security Headers:** Sliding-window per-IP limiters (`429 Retry-After`), restrictive `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `COOP`, and `no-store` cache control on API routes.
+
+---
+
+## 10. Honest Limitations
+
+1. **Single-Container Session Memory for NWC:** Because there is no database, an active Real Mode NWC session resides in Node.js process RAM. For multi-user public hosting of Real Mode simultaneously, users should run isolated container instances or run locally; Practice Mode requires zero server secrets and scales statelessly.
+2. **Testnet Confirmation vs. Real Lightning Edge Cases:** Practice Mode deterministically teaches core mechanics (expiry, inbound liquidity, multi-hop fees), whereas live Lightning channels can also fail due to temporary routing path outages or offline mobile nodes.
+3. **No Cryptographic BOLT11 Verification in Browser:** In Real Mode Lesson 1, the learner's second external test wallet is responsible for decoding and confirming invoice amount and destination before payment.
+4. **LLM Availability & Nuance:** When `GEMINI_API_KEY` is absent, throttled, or Data Saver is active, dialogue falls back to curated scripted lines; AI responses are display-only and never execute wallet actions.
+
+---
+
+## 11. Metrics to Track (For Pilot Rollout)
+
+*(Note: No pilot telemetry has been invented or collected in this offline-friendly prototype; these are the privacy-preserving, non-PII metrics designed for a field pilot with West African vendor cohorts.)*
+
+- **Lesson Completion Funnel (`lesson_started` -> `lesson_completed`):** Track drop-off per lesson (Lessons 1 through 6) to spot where explanations—such as Lesson 4 inbound liquidity or Lesson 5 routing—need clearer analogies.
+- **Scam-Quiz & Counter-Scene Accuracy (`scam_scene_first_try_correct`, `quiz_score`):** Measure first-attempt detection rate across the 3 scams (wrong amount, "pay first to receive", phishing link) and 2-question checks.
+- **Hint & Coach Reliance (`hints_used_per_lesson`, `coach_questions_by_topic`):** Identify which concepts trigger the most *"Why did that happen?"* questions so core lesson copy can be improved.
+- **Data Saver & Offline Usage Rate (`data_saver_enabled_pct`, `offline_practice_sessions`):** Track how often learners rely on Data Saver or Service Worker offline mode to guide future asset budgets.
+- **Language Split (`lang_fr` vs `lang_en`):** Guide prioritization of future West African local language translations (e.g., Wolof, Hausa, Yoruba, Bambara).
+
+---
+
+## 12. Next Iteration
+
+1. **West African Local Languages & Audio Voiceovers:** Add optional compressed voice packs for Wolof, Bambara, Hausa, and Yoruba alongside French and English for vendors with lower literacy in colonial languages.
+2. **Guided Real-Mode Onboarding Wizard:** Step-by-step Mutinynet faucet helper + pre-scoped read/receive NWC link generator inside an educational sandbox.
+3. **Merchant Receipt & Daily Tally Mini-Game:** Let learners run a 5-customer rush-hour market shift mixing normal sales, expired invoices, low-liquidity channels, and scam attempts in a timed round.
+4. **Anonymous Opt-In Cohort Telemetry:** Lightweight beacon endpoint (zero PII, zero wallet data) so local Bitcoin educator meetups can measure lesson drop-off and quiz accuracy across workshops.
+
+---
+
+## Credits & License
+
+- **Credits:** The concept for **Marché Éclair** was inspired by the idea of making complex payment systems understandable through a familiar market game. All application code, market SVG illustrations, simulated wallet engine, bilingual scripts, and security architecture were written originally from scratch for this project, with **no code reused** from other projects.
+- **License:** Released under the [MIT License](./LICENSE).

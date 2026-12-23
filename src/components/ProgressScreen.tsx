@@ -1,5 +1,5 @@
 import React from 'react';
-import { RotateCcw } from 'lucide-react';
+import { Award, Download, RotateCcw } from 'lucide-react';
 import {
   Language,
   LessonId,
@@ -8,6 +8,7 @@ import {
   TERMS,
 } from '../data/content';
 import { NetworkState } from '../shared/simWallet';
+import { computeMarketStreetNodes } from '../shared/gameMechanics';
 import { LazyStallIllustration } from './LazyIllustrations';
 import { MarketStreetMap } from './MarketStreetMap';
 import { SatsPurseJar } from './SatsPurseJar';
@@ -40,6 +41,80 @@ export function ProgressScreen({
 }: ProgressScreenProps) {
   const stall = STALLS[selectedStall];
   const allTerms = Object.values(TERMS);
+  const totalStars = computeMarketStreetNodes(
+    completedLessons,
+    quizScores,
+    hintsUsedByLesson
+  ).reduce((sum, node) => sum + node.stars, 0);
+
+  function escapeXml(value: string): string {
+    return value
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&apos;');
+  }
+
+  function handleDownloadCertificate(): void {
+    const title =
+      lang === 'fr'
+        ? 'Certificat de Pratique — Marché Éclair'
+        : 'Practice Certificate — Marché Éclair';
+    const subtitle =
+      lang === 'fr'
+        ? 'Bitcoin Lightning · Mode Pratique (zéro donnée personnelle)'
+        : 'Bitcoin Lightning · Practice Mode (zero personal data)';
+    const lessonsLabel =
+      lang === 'fr'
+        ? `Leçons terminées : ${completedLessons.length} / 6`
+        : `Lessons completed: ${completedLessons.length} / 6`;
+    const starsLabel =
+      lang === 'fr'
+        ? `Étoiles obtenues : ${totalStars} / 18`
+        : `Stars earned: ${totalStars} / 18`;
+    const stallLabel =
+      lang === 'fr'
+        ? `Étal actif : ${stall.name.fr}`
+        : `Active stall: ${stall.name.en}`;
+    const footer =
+      lang === 'fr'
+        ? 'Généré hors ligne sur votre appareil · Aucun nom ni téléphone stocké'
+        : 'Generated offline on your device · No name or phone number stored';
+
+    const starGlyphs = Array.from({ length: 6 }, (_, idx) => {
+      const earned = idx < completedLessons.length;
+      const cx = 215 + idx * 74;
+      const fill = earned ? '#F2B01E' : '#E7DFCE';
+      const stroke = '#1B1B1F';
+      return `<circle cx="${cx}" cy="355" r="20" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/><text x="${cx}" y="362" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="800" fill="${stroke}">${idx + 1}</text>`;
+    }).join('');
+
+    const svg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="${escapeXml(title)}">
+  <rect width="800" height="500" rx="28" fill="#FFF6E5" stroke="#1F2A6B" stroke-width="8"/>
+  <rect x="20" y="20" width="760" height="460" rx="20" fill="#FFFDF9" stroke="#D9582B" stroke-width="3" stroke-dasharray="10 6"/>
+  <polygon points="400,52 414,82 446,82 420,102 429,134 400,115 371,134 380,102 354,82 386,82" fill="#F2B01E" stroke="#1B1B1F" stroke-width="3"/>
+  <text x="400" y="176" text-anchor="middle" font-family="sans-serif" font-size="30" font-weight="800" fill="#1F2A6B">${escapeXml(title)}</text>
+  <text x="400" y="208" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="600" fill="#D9582B">${escapeXml(subtitle)}</text>
+  <rect x="110" y="236" width="580" height="82" rx="16" fill="#FFF6E5" stroke="#1F2A6B" stroke-width="2"/>
+  <text x="400" y="269" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="800" fill="#1B1B1F">${escapeXml(stallLabel)}</text>
+  <text x="400" y="301" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="700" fill="#2E7D4F">${escapeXml(lessonsLabel)}   ·   ${escapeXml(starsLabel)}</text>
+  ${starGlyphs}
+  <line x1="160" y1="406" x2="640" y2="406" stroke="#1F2A6B" stroke-opacity="0.25" stroke-width="2"/>
+  <text x="400" y="440" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="600" fill="#1B1B1F" fill-opacity="0.72">${escapeXml(footer)}</text>
+</svg>`;
+
+    const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'marche-eclair-certificat.svg';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
 
   return (
     <div className="space-y-6">
@@ -59,18 +134,36 @@ export function ProgressScreen({
             </h1>
           </div>
 
-          <button
-            type="button"
-            onClick={onResetAll}
-            className="min-h-[48px] px-4 py-2.5 rounded-2xl bg-[#FFF6E5] hover:bg-white text-[#D9582B] border-2 border-[#D9582B] font-bold text-base inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <RotateCcw className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>
-              {lang === 'fr'
-                ? 'Réinitialiser l’entraînement'
-                : 'Reset practice progress'}
-            </span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {completedLessons.length >= 1 && (
+              <button
+                type="button"
+                data-testid="download-certificate-button"
+                onClick={handleDownloadCertificate}
+                className="min-h-[48px] px-4 py-2.5 rounded-2xl bg-[#1F2A6B] hover:bg-[#151d4d] text-[#FFF6E5] border-2 border-[#1B1B1F] font-bold text-base inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <Award className="w-4 h-4 shrink-0 text-[#F2B01E]" aria-hidden="true" />
+                <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>
+                  {lang === 'fr'
+                    ? 'Télécharger le certificat (SVG)'
+                    : 'Download certificate (SVG)'}
+                </span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onResetAll}
+              className="min-h-[48px] px-4 py-2.5 rounded-2xl bg-[#FFF6E5] hover:bg-white text-[#D9582B] border-2 border-[#D9582B] font-bold text-base inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <RotateCcw className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>
+                {lang === 'fr'
+                  ? 'Réinitialiser l’entraînement'
+                  : 'Reset practice progress'}
+              </span>
+            </button>
+          </div>
         </div>
 
         {/* 3 Key Metrics */}
@@ -144,6 +237,7 @@ export function ProgressScreen({
           </div>
           <LazyStallIllustration
             stallId={selectedStall}
+            lang={lang}
             className="w-36 h-20 shrink-0"
           />
         </div>

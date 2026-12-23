@@ -1,5 +1,3 @@
-import { localizeQuotes } from '../shared/localizeQuotes';
-
 export type Language = 'fr' | 'en';
 export type StallId = 'fruit' | 'fabric' | 'credit';
 export type ScreenId = 'home' | 'market' | 'lesson-card' | 'progress';
@@ -173,8 +171,8 @@ export const TERMS: Record<string, TermExplanation> = {
       en: 'Sats (Satoshis)',
     },
     plainMeaning: {
-      fr: localizeQuotes('Les plus petites pièces de Bitcoin. Pas besoin d’acheter un Bitcoin entier : on compte en petits « sats » pour les achats de tous les jours.', 'fr'),
-      en: localizeQuotes('The smallest coins of a Bitcoin. You never need to buy a whole Bitcoin—everyday items are priced in small "sats".', 'en'),
+      fr: 'Les plus petites pièces de Bitcoin. Pas besoin d’acheter un Bitcoin entier : on compte en petits « sats » pour les achats de tous les jours.',
+      en: 'The smallest coins of a Bitcoin. You never need to buy a whole Bitcoin—everyday items are priced in small "sats".',
     },
     marketAnalogy: {
       fr: 'Comme les pièces de monnaie dans votre caisse pour rendre la monnaie exacte.',
@@ -218,8 +216,8 @@ export const TERMS: Record<string, TermExplanation> = {
       en: 'QR Code / Invoice Text',
     },
     plainMeaning: {
-      fr: localizeQuotes('Un dessin carré (ou un texte commençant par « lnbc ») que le téléphone du client lit avec sa caméra pour payer sans rien taper.', 'fr'),
-      en: localizeQuotes('A square pattern (or text starting with "lnbc") that the customer’s phone camera scans so they pay without typing numbers.', 'en'),
+      fr: 'Un dessin carré (ou un texte commençant par « lnbc ») que le téléphone du client lit avec sa caméra pour payer sans rien taper.',
+      en: 'A square pattern (or text starting with "lnbc") that the customer’s phone camera scans so they pay without typing numbers.',
     },
     marketAnalogy: {
       fr: 'Montrez l’écran de votre téléphone au client : un bip et c’est réglé.',
@@ -248,8 +246,8 @@ export const TERMS: Record<string, TermExplanation> = {
       en: 'Channel & Nodes',
     },
     plainMeaning: {
-      fr: localizeQuotes('Les téléphones et relais (« nœuds ») sont reliés par des ponts de paiement (« canaux ») où les sats glissent d’un côté à l’autre.', 'fr'),
-      en: localizeQuotes('Phones and market relays ("nodes") are linked by payment bridges ("channels") where sats slide back and forth.', 'en'),
+      fr: 'Les téléphones et relais (« nœuds ») sont reliés par des ponts de paiement (« canaux ») où les sats glissent d’un côté à l’autre.',
+      en: 'Phones and market relays ("nodes") are linked by payment bridges ("channels") where sats slide back and forth.',
     },
     marketAnalogy: {
       fr: 'Dans ce mode pratique, les nœuds relient le client à votre étal via des canaux du marché.',
@@ -278,8 +276,8 @@ export const TERMS: Record<string, TermExplanation> = {
       en: 'Confirmation (On-Chain)',
     },
     plainMeaning: {
-      fr: localizeQuotes('Sur le réseau Bitcoin principal (« on-chain »), il faut attendre 10 à 60 minutes qu’un bloc soit inscrit et « confirmé ». Avec Lightning, c’est réglé en 1 seconde.', 'fr'),
-      en: localizeQuotes('On the main Bitcoin network ("on-chain"), you wait 10 to 60 minutes for a block "confirmation". With Lightning, payment settles in 1 second.', 'en'),
+      fr: 'Sur le réseau Bitcoin principal (« on-chain »), il faut attendre 10 à 60 minutes qu’un bloc soit inscrit et « confirmé ». Avec Lightning, c’est réglé en 1 seconde.',
+      en: 'On the main Bitcoin network ("on-chain"), you wait 10 to 60 minutes for a block "confirmation". With Lightning, payment settles in 1 second.',
     },
     marketAnalogy: {
       fr: 'Au marché, le client ne peut pas attendre 30 minutes debout devant votre étal : Lightning règle la vente tout de suite.',
@@ -308,8 +306,8 @@ export const TERMS: Record<string, TermExplanation> = {
       en: 'Routing (Multi-hop Path)',
     },
     plainMeaning: {
-      fr: localizeQuotes('Même si vous n’avez pas de canal direct avec un client, Lightning trouve automatiquement un chemin à travers d’autres nœuds (« sauts ») pour vous livrer les sats.', 'fr'),
-      en: localizeQuotes('Even without a direct channel to a customer, Lightning automatically finds a path across other relay nodes ("hops") to deliver your sats.', 'en'),
+      fr: 'Même si vous n’avez pas de canal direct avec un client, Lightning trouve automatiquement un chemin à travers d’autres nœuds (« sauts ») pour vous livrer les sats.',
+      en: 'Even without a direct channel to a customer, Lightning automatically finds a path across other relay nodes ("hops") to deliver your sats.',
     },
     marketAnalogy: {
       fr: 'Comme faire passer un panier de main en main à travers deux voisins du marché : chacun prend 1 sat de service et vous recevez votre prix exact.',
@@ -602,8 +600,8 @@ export const SCAM_SCENES: ScamSceneConfig[] = [
       en: 'Scene 1 of 3: The fake invoice with the wrong amount',
     },
     customerLine: {
-      fr: localizeQuotes('« Vendeur, ton article coûte 500 sats, mais laisse-moi créer la demande moi-même… Tiens, voici un reçu qui dit "Payé : 50 sats (500 CFA)". Donne-moi vite la marchandise, je suis pressé ! »', 'fr'),
-      en: localizeQuotes('"Vendor, your item costs 500 sats, but let me generate the slip myself… Look, here is a screen that says “Paid: 50 sats”. Hand me the goods quickly, I am in a hurry!"', 'en'),
+      fr: '« Vendeur, ton article coûte 500 sats, mais laisse-moi créer la demande moi-même… Tiens, voici un reçu qui dit "Payé : 50 sats (500 CFA)". Donne-moi vite la marchandise, je suis pressé ! »',
+      en: '"Vendor, your item costs 500 sats, but let me generate the slip myself… Look, here is a screen that says \'Paid: 50 sats\'. Hand me the goods quickly, I am in a hurry!"',
     },
     clueBox: {
       fr: 'Indice à observer : Le prix convenu est de 500 sats, mais l’écran montré par l’inconnu indique seulement 50 sats — et VOTRE propre portefeuille SimWallet n’affiche aucun paiement reçu.',
@@ -613,8 +611,8 @@ export const SCAM_SCENES: ScamSceneConfig[] = [
       {
         id: 'refuse-and-create-own',
         label: {
-          fr: localizeQuotes('Refuser : C’est toujours le vendeur qui crée la facture de 500 sats et vérifie « PAYÉE ✓ » sur son propre téléphone', 'fr'),
-          en: localizeQuotes('Refuse: The seller always creates the 500-sat invoice and checks "PAID ✓" on their own phone', 'en'),
+          fr: 'Refuser : C’est toujours le vendeur qui crée la facture de 500 sats et vérifie « PAYÉE ✓ » sur son propre téléphone',
+          en: 'Refuse: The seller always creates the 500-sat invoice and checks "PAID ✓" on their own phone',
         },
         isSafe: true,
         explanation: {
@@ -643,12 +641,12 @@ export const SCAM_SCENES: ScamSceneConfig[] = [
   {
     id: 2,
     title: {
-      fr: localizeQuotes('Scène 2 sur 3 : Le piège « Payez d’abord pour recevoir »', 'fr'),
-      en: localizeQuotes('Scene 2 of 3: The "Pay first to receive" trick', 'en'),
+      fr: 'Scène 2 sur 3 : Le piège « Payez d’abord pour recevoir »',
+      en: 'Scene 2 of 3: The "Pay first to receive" trick',
     },
     customerLine: {
-      fr: localizeQuotes('« Félicitations ! Votre étal a gagné une prime de 5 000 sats du marché ! Scannez vite ma facture et envoyez-moi d’abord 200 sats de frais d’activation pour débloquer vos 5 000 sats ! »', 'fr'),
-      en: localizeQuotes('"Congratulations! Your stall won a 5,000-sat market bonus! Quickly scan my invoice and send me 200 sats first as an activation fee to unlock your 5,000 sats!"', 'en'),
+      fr: '« Félicitations ! Votre étal a gagné une prime de 5 000 sats du marché ! Scannez vite ma facture et envoyez-moi d’abord 200 sats de frais d’activation pour débloquer vos 5 000 sats ! »',
+      en: '"Congratulations! Your stall won a 5,000-sat market bonus! Quickly scan my invoice and send me 200 sats first as an activation fee to unlock your 5,000 sats!"',
     },
     clueBox: {
       fr: 'Indice à observer : Cet inconnu vous demande de scanner SA facture (donc d’envoyer VOS sats) en promettant que vous recevrez plus d’argent après.',
@@ -675,14 +673,14 @@ export const SCAM_SCENES: ScamSceneConfig[] = [
         },
         isSafe: false,
         explanation: {
-          fr: localizeQuotes('Danger ! Dès que vous payez une facture Lightning, vos 200 sats partent définitivement et le faux « bonus » n’existe pas.', 'fr'),
-          en: localizeQuotes('Danger! Once you pay a Lightning invoice, your 200 sats are gone for good and the fake "bonus" never existed.', 'en'),
+          fr: 'Danger ! Dès que vous payez une facture Lightning, vos 200 sats partent définitivement et le faux « bonus » n’existe pas.',
+          en: 'Danger! Once you pay a Lightning invoice, your 200 sats are gone for good and the fake "bonus" never existed.',
         },
       },
     ],
     redFlagSummary: {
-      fr: localizeQuotes('Drapeau rouge n°2 : « Envoyez des sats pour en recevoir plus ». Sur Bitcoin et Lightning, on ne paie jamais pour encaisser.', 'fr'),
-      en: localizeQuotes('Red flag #2: "Send sats first to receive more." On Bitcoin and Lightning, you never pay money to receive money.', 'en'),
+      fr: 'Drapeau rouge n°2 : « Envoyez des sats pour en recevoir plus ». Sur Bitcoin et Lightning, on ne paie jamais pour encaisser.',
+      en: 'Red flag #2: "Send sats first to receive more." On Bitcoin and Lightning, you never pay money to receive money.',
     },
   },
   {
@@ -692,12 +690,12 @@ export const SCAM_SCENES: ScamSceneConfig[] = [
       en: 'Scene 3 of 3: The phishing link asking for your secret keys',
     },
     customerLine: {
-      fr: localizeQuotes('« Bonjour, je suis le faux "Support Technique". Vous avez reçu un SMS avec le lien "marche-eclair-verif.com" : tapez vos 12 mots secrets (clés privées) sur cette page pour éviter la fermeture de votre caisse ! »', 'fr'),
-      en: localizeQuotes('"Hello, I am from fake “Technical Support”. We sent you a link to “marche-eclair-verif.com”: type your 12 secret recovery words (private keys) on that page or your wallet will be closed!"', 'en'),
+      fr: '« Bonjour, je suis le faux "Support Technique". Vous avez reçu un SMS avec le lien "marche-eclair-verif.com" : tapez vos 12 mots secrets (clés privées) sur cette page pour éviter la fermeture de votre caisse ! »',
+      en: '"Hello, I am from fake \'Technical Support\'. We sent you a link to \'marche-eclair-verif.com\': type your 12 secret recovery words (private keys) on that page or your wallet will be closed!"',
     },
     clueBox: {
-      fr: localizeQuotes('Indice à observer : Un lien extérieur vous menace d’urgence et vous demande vos « 12 mots secrets / clés privées ».', 'fr'),
-      en: localizeQuotes('Clue to spot: An external link uses urgent threats and asks for your "12 secret recovery words / private keys".', 'en'),
+      fr: 'Indice à observer : Un lien extérieur vous menace d’urgence et vous demande vos « 12 mots secrets / clés privées ».',
+      en: 'Clue to spot: An external link uses urgent threats and asks for your "12 secret recovery words / private keys".',
     },
     options: [
       {
@@ -720,13 +718,13 @@ export const SCAM_SCENES: ScamSceneConfig[] = [
         },
         isSafe: false,
         explanation: {
-          fr: localizeQuotes('Surtout pas ! Donner vos 12 mots secrets (« phishing ») permet au voleur de vider tout votre portefeuille à distance.', 'fr'),
+          fr: 'Surtout pas ! Donner vos 12 mots secrets (« phishing ») permet au voleur de vider tout votre portefeuille à distance.',
           en: 'Never do this! Typing your 12 secret words into a phishing link lets the thief empty your entire wallet remotely.',
         },
       },
     ],
     redFlagSummary: {
-      fr: localizeQuotes('Drapeau rouge n°3 : Lien suspect (« phishing ») demandant vos 12/24 mots secrets. Gardez vos clés secrètes uniquement sur papier chez vous.', 'fr'),
+      fr: 'Drapeau rouge n°3 : Lien suspect (« phishing ») demandant vos 12/24 mots secrets. Gardez vos clés secrètes uniquement sur papier chez vous.',
       en: 'Red flag #3: Suspicious phishing link asking for your 12/24 recovery words. Keep your secret keys offline and private.',
     },
   },
@@ -763,19 +761,19 @@ export const LESSONS: Record<LessonId, LessonConfig> = {
     },
     whatYouLearnedPoints: {
       fr: [
-        localizeQuotes('Les « sats » (satoshis) sont les petites pièces de Bitcoin utilisées pour les achats du quotidien.', 'fr'),
-        localizeQuotes('Pour être payé sur Lightning, le vendeur crée une « facture » qui fixe le montant exact et le motif.', 'fr'),
+        'Les « sats » (satoshis) sont les petites pièces de Bitcoin utilisées pour les achats du quotidien.',
+        'Pour être payé sur Lightning, le vendeur crée une « facture » qui fixe le montant exact et le motif.',
         'Le client scanne le code QR (ou copie le code lnbc…) et les sats arrivent en une seconde dans votre portefeuille.',
       ],
       en: [
-        localizeQuotes('"Sats" (satoshis) are the small units of Bitcoin used for everyday market purchases.', 'en'),
-        localizeQuotes('To get paid on Lightning, the seller creates an "invoice" that locks in the exact amount and note.', 'en'),
+        '"Sats" (satoshis) are the small units of Bitcoin used for everyday market purchases.',
+        'To get paid on Lightning, the seller creates an "invoice" that locks in the exact amount and note.',
         'The customer scans the QR code (or copies the lnbc… code) and the sats arrive in your wallet in a second.',
       ],
     },
     realWorldTip: {
-      fr: localizeQuotes('Astuce du marché : Vérifiez toujours que la mention « PAYÉE ✓ » s’affiche sur VOTRE téléphone avant de remettre la marchandise.', 'fr'),
-      en: localizeQuotes('Market tip: Always check that "PAID ✓" appears on YOUR own phone screen before handing over the goods.', 'en'),
+      fr: 'Astuce du marché : Vérifiez toujours que la mention « PAYÉE ✓ » s’affiche sur VOTRE téléphone avant de remettre la marchandise.',
+      en: 'Market tip: Always check that "PAID ✓" appears on YOUR own phone screen before handing over the goods.',
     },
     questions: [
       {
@@ -817,8 +815,8 @@ export const LESSONS: Record<LessonId, LessonConfig> = {
             },
             isCorrect: false,
             feedback: {
-              fr: localizeQuotes('Non, on utilise de toutes petites unités appelées « sats » (satoshis) pour les prix du marché.', 'fr'),
-              en: localizeQuotes('No, we use tiny units called "sats" (satoshis) for everyday market prices.', 'en'),
+              fr: 'Non, on utilise de toutes petites unités appelées « sats » (satoshis) pour les prix du marché.',
+              en: 'No, we use tiny units called "sats" (satoshis) for everyday market prices.',
             },
           },
         ],
@@ -826,8 +824,8 @@ export const LESSONS: Record<LessonId, LessonConfig> = {
       {
         id: 'l1-q2',
         prompt: {
-          fr: localizeQuotes('2. Que sont les « sats » (satoshis) ?', 'fr'),
-          en: localizeQuotes('2. What are "sats" (satoshis)?', 'en'),
+          fr: '2. Que sont les « sats » (satoshis) ?',
+          en: '2. What are "sats" (satoshis)?',
         },
         options: [
           {
@@ -900,12 +898,12 @@ export const LESSONS: Record<LessonId, LessonConfig> = {
     },
     whatYouLearnedPoints: {
       fr: [
-        localizeQuotes('Chaque facture Lightning a une limite de temps (« expiration »).', 'fr'),
+        'Chaque facture Lightning a une limite de temps (« expiration »).',
         'Si un client essaie de payer une facture expirée, le réseau bloque le paiement automatiquement : personne ne perd ses sats.',
         'Pour conclure la vente, créez simplement une nouvelle facture toute fraîche et faites-la scanner.',
       ],
       en: [
-        localizeQuotes('Every Lightning invoice has a built-in time limit ("expiry").', 'en'),
+        'Every Lightning invoice has a built-in time limit ("expiry").',
         'If a customer tries to pay an expired invoice, the network automatically blocks it—nobody loses any sats.',
         'To finish the sale, simply create a fresh invoice and let the customer scan the new one.',
       ],
@@ -999,8 +997,8 @@ export const LESSONS: Record<LessonId, LessonConfig> = {
             },
             isCorrect: false,
             feedback: {
-              fr: localizeQuotes('Inutile de redémarrer : appuyez simplement sur « Nouvelle facture ».', 'fr'),
-              en: localizeQuotes('No need to restart—simply tap "Create a new invoice".', 'en'),
+              fr: 'Inutile de redémarrer : appuyez simplement sur « Nouvelle facture ».',
+              en: 'No need to restart—simply tap "Create a new invoice".',
             },
           },
         ],
@@ -1037,12 +1035,12 @@ export const LESSONS: Record<LessonId, LessonConfig> = {
     },
     whatYouLearnedPoints: {
       fr: [
-        localizeQuotes('Un paiement sur la chaîne principale Bitcoin (« on-chain ») demande 10 à 60 minutes de « confirmation » et coûte cher en frais (ex: 850 sats).', 'fr'),
-        localizeQuotes('Un paiement Lightning (« éclair ») règle la même vente en 1 seconde pour environ 1 sat de frais.', 'fr'),
+        'Un paiement sur la chaîne principale Bitcoin (« on-chain ») demande 10 à 60 minutes de « confirmation » et coûte cher en frais (ex: 850 sats).',
+        'Un paiement Lightning (« éclair ») règle la même vente en 1 seconde pour environ 1 sat de frais.',
         'Au marché, Lightning est idéal pour toutes les ventes du quotidien, tandis que la chaîne principale sert aux gros transferts rares.',
       ],
       en: [
-        localizeQuotes('A main-chain Bitcoin payment ("on-chain") takes 10 to 60 minutes for block "confirmation" and has high fees (e.g., 850 sats).', 'en'),
+        'A main-chain Bitcoin payment ("on-chain") takes 10 to 60 minutes for block "confirmation" and has high fees (e.g., 850 sats).',
         'A Lightning payment settles the exact same market sale in 1 second for about 1 sat in fees.',
         'At the market, Lightning is built for everyday sales, while on-chain is used for rare, large savings transfers.',
       ],
@@ -1055,8 +1053,8 @@ export const LESSONS: Record<LessonId, LessonConfig> = {
       {
         id: 'l3-q1',
         prompt: {
-          fr: localizeQuotes('1. Fatou achète un article à 300 sats au marché. Pourquoi choisit-elle Lightning plutôt qu’un paiement « sur la chaîne » (on-chain) ?', 'fr'),
-          en: localizeQuotes('1. Fatou buys a 300-sat item at the market. Why does she choose Lightning instead of an "on-chain" payment?', 'en'),
+          fr: '1. Fatou achète un article à 300 sats au marché. Pourquoi choisit-elle Lightning plutôt qu’un paiement « sur la chaîne » (on-chain) ?',
+          en: '1. Fatou buys a 300-sat item at the market. Why does she choose Lightning instead of an "on-chain" payment?',
         },
         options: [
           {
@@ -1100,8 +1098,8 @@ export const LESSONS: Record<LessonId, LessonConfig> = {
       {
         id: 'l3-q2',
         prompt: {
-          fr: localizeQuotes('2. Qu’appelle-t-on le temps de « confirmation » sur la chaîne principale Bitcoin ?', 'fr'),
-          en: localizeQuotes('2. What is "confirmation" time on the main Bitcoin blockchain?', 'en'),
+          fr: '2. Qu’appelle-t-on le temps de « confirmation » sur la chaîne principale Bitcoin ?',
+          en: '2. What is "confirmation" time on the main Bitcoin blockchain?',
         },
         options: [
           {
@@ -1174,19 +1172,19 @@ export const LESSONS: Record<LessonId, LessonConfig> = {
     },
     whatYouLearnedPoints: {
       fr: [
-        localizeQuotes('Un « canal » Lightning a une taille fixe : pour recevoir des sats, il faut avoir assez de « liquidité entrante » (place libre de l’autre côté du pont).', 'fr'),
+        'Un « canal » Lightning a une taille fixe : pour recevoir des sats, il faut avoir assez de « liquidité entrante » (place libre de l’autre côté du pont).',
         'Si un client essaie d’envoyer 600 sats alors que votre canal n’a que 300 sats de capacité entrante, le paiement ne peut pas passer.',
         'Deux solutions simples : augmenter la capacité de votre canal (recharger/ouvrir) OU encaisser un montant plus petit adapté au canal (300 sats).',
       ],
       en: [
-        localizeQuotes('A Lightning "channel" has a fixed capacity: to receive sats, you need enough "inbound liquidity" (available receiving room).', 'en'),
+        'A Lightning "channel" has a fixed capacity: to receive sats, you need enough "inbound liquidity" (available receiving room).',
         'If a customer tries to send 600 sats when your channel only has 300 sats of receiving capacity, the payment cannot fit.',
         'Two practical fixes: top up/expand your channel capacity OR ask the customer to pay a smaller amount that fits (300 sats).',
       ],
     },
     realWorldTip: {
-      fr: localizeQuotes('Astuce du marché : Avant une grosse journée de marché, vérifiez toujours que votre capacité à recevoir (« liquidité entrante ») est suffisante.', 'fr'),
-      en: localizeQuotes('Market tip: Before a busy market day, always check that your receiving capacity ("inbound liquidity") has plenty of room.', 'en'),
+      fr: 'Astuce du marché : Avant une grosse journée de marché, vérifiez toujours que votre capacité à recevoir (« liquidité entrante ») est suffisante.',
+      en: 'Market tip: Before a busy market day, always check that your receiving capacity ("inbound liquidity") has plenty of room.',
     },
     questions: [
       {
@@ -1312,12 +1310,12 @@ export const LESSONS: Record<LessonId, LessonConfig> = {
     whatYouLearnedPoints: {
       fr: [
         'Vous n’avez pas besoin d’ouvrir un canal direct avec chaque client du marché.',
-        localizeQuotes('Grâce au « routage », les sats sautent de nœud en nœud (ex: Client → Coopérative → Grossiste → Votre Étal) en moins d’une seconde.', 'fr'),
+        'Grâce au « routage », les sats sautent de nœud en nœud (ex: Client → Coopérative → Grossiste → Votre Étal) en moins d’une seconde.',
         'Chaque nœud intermédiaire garde 1 ou 2 sats de frais de passage payés par l’acheteur, et vous recevez 100 % du montant de votre facture (500 sats).',
       ],
       en: [
         'You do not need a direct channel with every single shopper in the market.',
-        localizeQuotes('Through "routing", sats hop from node to node (Customer → Co-op Node → Wholesale Relay → Your Stall) in under a second.', 'en'),
+        'Through "routing", sats hop from node to node (Customer → Co-op Node → Wholesale Relay → Your Stall) in under a second.',
         'Each intermediate node takes 1 or 2 sats as a routing fee paid by the buyer, while you still receive 100% of your invoice amount (500 sats).',
       ],
     },
@@ -1336,7 +1334,7 @@ export const LESSONS: Record<LessonId, LessonConfig> = {
           {
             id: 'a',
             text: {
-              fr: localizeQuotes('Oui, Lightning fait « sauter » le paiement à travers les deux nœuds intermédiaires automatiquement (routage)', 'fr'),
+              fr: 'Oui, Lightning fait « sauter » le paiement à travers les deux nœuds intermédiaires automatiquement (routage)',
               en: 'Yes, Lightning automatically hops the payment across the two intermediate nodes (routing)',
             },
             isCorrect: true,
@@ -1433,8 +1431,8 @@ export const LESSONS: Record<LessonId, LessonConfig> = {
       en: 'Spot the 3 market scams',
     },
     subtitle: {
-      fr: localizeQuotes('Trois courtes scènes : une fausse facture, un piège « payez d’abord pour recevoir », et un lien de phishing. Déjouez-les !', 'fr'),
-      en: localizeQuotes('Three short scenes: a fake wrong-amount invoice, a "pay first to receive" trick, and a phishing link. Spot every red flag!', 'en'),
+      fr: 'Trois courtes scènes : une fausse facture, un piège « payez d’abord pour recevoir », et un lien de phishing. Déjouez-les !',
+      en: 'Three short scenes: a fake wrong-amount invoice, a "pay first to receive" trick, and a phishing link. Spot every red flag!',
     },
     customerName: 'Inspecteur Sékou',
     customerRole: {
@@ -1449,13 +1447,13 @@ export const LESSONS: Record<LessonId, LessonConfig> = {
     whatYouLearnedPoints: {
       fr: [
         'Arnaque 1 (Fausse facture / mauvais montant) : Créez toujours la facture vous-même et vérifiez le montant exact en sats sur VOTRE propre écran.',
-        localizeQuotes('Arnaque 2 (« Payez d’abord pour recevoir ») : On ne paie jamais une facture pour recevoir de l’argent. Payer une facture fait toujours sortir vos sats.', 'fr'),
-        localizeQuotes('Arnaque 3 (Lien de phishing) : Ne donnez et ne tapez JAMAIS vos 12 ou 24 mots secrets (« clés privées ») sur un site web ou par message.', 'fr'),
+        'Arnaque 2 (« Payez d’abord pour recevoir ») : On ne paie jamais une facture pour recevoir de l’argent. Payer une facture fait toujours sortir vos sats.',
+        'Arnaque 3 (Lien de phishing) : Ne donnez et ne tapez JAMAIS vos 12 ou 24 mots secrets (« clés privées ») sur un site web ou par message.',
       ],
       en: [
         'Scam 1 (Fake invoice / wrong amount): Always create the invoice yourself and verify the exact sat amount on YOUR own phone screen.',
-        localizeQuotes('Scam 2 ("Pay first to receive"): Never pay an invoice to receive money. Paying an invoice always sends your sats out.', 'en'),
-        localizeQuotes('Scam 3 (Phishing link): NEVER share or type your 12 or 24 secret recovery words ("private keys") on any website or message.', 'en'),
+        'Scam 2 ("Pay first to receive"): Never pay an invoice to receive money. Paying an invoice always sends your sats out.',
+        'Scam 3 (Phishing link): NEVER share or type your 12 or 24 secret recovery words ("private keys") on any website or message.',
       ],
     },
     realWorldTip: {
@@ -1466,8 +1464,8 @@ export const LESSONS: Record<LessonId, LessonConfig> = {
       {
         id: 'l6-q1',
         prompt: {
-          fr: localizeQuotes('1. Un inconnu vous dit : « Scanne ma facture de 200 sats pour débloquer une prime de 5 000 sats ! » Que faites-vous ?', 'fr'),
-          en: localizeQuotes('1. A stranger says: "Scan my 200-sat invoice first to unlock a 5,000-sat market grant!" What do you do?', 'en'),
+          fr: '1. Un inconnu vous dit : « Scanne ma facture de 200 sats pour débloquer une prime de 5 000 sats ! » Que faites-vous ?',
+          en: '1. A stranger says: "Scan my 200-sat invoice first to unlock a 5,000-sat market grant!" What do you do?',
         },
         options: [
           {
@@ -1478,8 +1476,8 @@ export const LESSONS: Record<LessonId, LessonConfig> = {
             },
             isCorrect: true,
             feedback: {
-              fr: localizeQuotes('Bravo ! Scanner et payer une facture fait sortir vos sats : c’est l’arnaque classique du « payez d’abord ».', 'fr'),
-              en: localizeQuotes('Well done! Paying an invoice sends your sats out—that is the classic "pay first to receive" scam.', 'en'),
+              fr: 'Bravo ! Scanner et payer une facture fait sortir vos sats : c’est l’arnaque classique du « payez d’abord ».',
+              en: 'Well done! Paying an invoice sends your sats out—that is the classic "pay first to receive" scam.',
             },
           },
           {
@@ -1530,8 +1528,8 @@ export const LESSONS: Record<LessonId, LessonConfig> = {
           {
             id: 'b',
             text: {
-              fr: localizeQuotes('Toute personne qui se présente comme le « Support Technique »', 'fr'),
-              en: localizeQuotes('Anyone who claims to be "Technical Support"', 'en'),
+              fr: 'Toute personne qui se présente comme le « Support Technique »',
+              en: 'Anyone who claims to be "Technical Support"',
             },
             isCorrect: false,
             feedback: {

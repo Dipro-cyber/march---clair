@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Download, WifiOff, X } from 'lucide-react';
 import { Language } from '../data/content';
-import { localizeQuotes } from '../shared/localizeQuotes';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -156,12 +155,9 @@ export function PWAInstallButton({ lang }: { lang: Language }) {
               </button>
             </div>
             <p className="text-base text-[#1B1B1F]">
-              {localizeQuotes(
-                lang === 'fr'
-                  ? '1. Touchez le bouton Partager de votre navigateur.\n2. Choisissez « Sur l’écran d’accueil » pour jouer même sans connexion.'
-                  : '1. Tap your browser’s Share button.\n2. Tap "Add to Home Screen" to play even without mobile data.',
-                lang
-              )}
+              {lang === 'fr'
+                ? '1. Touchez le bouton Partager de votre navigateur.\n2. Choisissez « Sur l’écran d’accueil » pour jouer même sans connexion.'
+                : '1. Tap your browser’s Share button.\n2. Tap "Add to Home Screen" to play even without mobile data.'}
             </p>
           </div>
         </div>

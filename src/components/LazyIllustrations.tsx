@@ -27,6 +27,7 @@ const LazyRoutingPathInner = lazy(() =>
 
 export function LazyStallIllustration(props: {
   stallId: StallId;
+  lang?: Language;
   className?: string;
 }) {
   return (
@@ -65,6 +66,7 @@ export function LazyInvoiceQrSvg(props: {
   paymentRequest: string;
   expired?: boolean;
   paid?: boolean;
+  lang?: Language;
 }) {
   return (
     <Suspense

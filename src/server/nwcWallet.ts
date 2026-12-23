@@ -11,7 +11,6 @@ import {
 } from '@getalby/sdk/nwc';
 import { Invoice, Wallet } from '../shared/simWallet';
 import { sanitizeUntrustedDisplayText } from '../shared/aiCharacters';
-import { localizeQuotes } from '../shared/localizeQuotes';
 import {
   detectMainnetInNwcUri,
   isMainnetBolt11Invoice,
@@ -165,14 +164,10 @@ export function validateNwcConnectionString(rawUrl: string):
     return {
       valid: false,
       failureCategory: 'bad_string',
-      messageFr: localizeQuotes(
-        'Mauvaise chaîne (bad string) : le lien doit commencer par "nostr+walletconnect://".',
-        'fr'
-      ),
-      messageEn: localizeQuotes(
+      messageFr:
+        'Mauvaise chaîne (bad string) : le lien doit commencer par « nostr+walletconnect:// ».',
+      messageEn:
         'Bad connection string: the URI must start with "nostr+walletconnect://".',
-        'en'
-      ),
     };
   }
 
@@ -538,8 +533,8 @@ export class NwcWallet implements Wallet {
                 networkName: detectedNetwork,
                 allowedMethods: ALLOWED_NWC_METHODS,
                 neverCallsPayInvoice: true,
-                messageFr: `Portefeuille Mainnet refusé pour votre sécurité : ce portefeuille indique le réseau principal (${localizeQuotes(sanitizeUntrustedDisplayText(detectedNetwork), 'fr', true)}). Marché Éclair n’accepte que les portefeuilles sur un réseau de TEST (testnet, signet, mutinynet, regtest). N’utilisez jamais vos vraies économies.`,
-                messageEn: `Mainnet wallet refused for your safety: this wallet reports network ${localizeQuotes(sanitizeUntrustedDisplayText(detectedNetwork), 'en', true)}. Marché Éclair only accepts TEST network wallets (testnet, signet, mutinynet, regtest). Never use real savings.`,
+                messageFr: `Portefeuille Mainnet refusé pour votre sécurité : ce portefeuille indique le réseau principal (« ${sanitizeUntrustedDisplayText(detectedNetwork)} »). Marché Éclair n’accepte que les portefeuilles sur un réseau de TEST (testnet, signet, mutinynet, regtest). N’utilisez jamais vos vraies économies.`,
+                messageEn: `Mainnet wallet refused for your safety: this wallet reports network "${sanitizeUntrustedDisplayText(detectedNetwork)}". Marché Éclair only accepts TEST network wallets (testnet, signet, mutinynet, regtest). Never use real savings.`,
               };
             }
           }

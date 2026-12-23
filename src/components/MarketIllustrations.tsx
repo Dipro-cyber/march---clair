@@ -1,5 +1,6 @@
 import React from 'react';
-import { StallId } from '../data/content';
+import { encode } from 'uqr';
+import { Language, StallId } from '../data/content';
 
 export function LightningBoltSvg({ className = 'w-6 h-6' }: { className?: string }) {
   return (
@@ -22,24 +23,34 @@ export function LightningBoltSvg({ className = 'w-6 h-6' }: { className?: string
 
 export function StallIllustration({
   stallId,
+  lang = 'fr',
   className = 'w-full h-44',
 }: {
   stallId: StallId;
+  lang?: Language;
   className?: string;
 }) {
+  const ariaLabel =
+    stallId === 'fruit'
+      ? lang === 'fr'
+        ? 'Illustration étal de fruits avec balance et paniers'
+        : 'Fruit stall illustration with balance scale and baskets'
+      : stallId === 'fabric'
+      ? lang === 'fr'
+        ? 'Illustration étal de tissus avec rouleaux et règle'
+        : 'Fabric stall illustration with cloth bolts and ruler'
+      : lang === 'fr'
+      ? 'Illustration kiosque crédit téléphone et panneau solaire'
+      : 'Phone credit kiosk illustration with solar panel';
+
   return (
     <svg
+      data-testid={`stall-illustration-${stallId}`}
       viewBox="0 0 360 180"
       fill="none"
       className={className}
       role="img"
-      aria-label={
-        stallId === 'fruit'
-          ? 'Illustration étal de fruits avec balance et paniers'
-          : stallId === 'fabric'
-          ? 'Illustration étal de tissus avec rouleaux et règle'
-          : 'Illustration kiosque crédit téléphone et panneau solaire'
-      }
+      aria-label={ariaLabel}
     >
       {/* Background warm market arch */}
       <rect x="8" y="8" width="344" height="164" rx="14" fill="#FFF6E5" stroke="#1F2A6B" strokeWidth="2" />
@@ -510,111 +521,58 @@ export function RoutingPathSvg({
 }
 
 /**
- * Deterministic flat SVG QR code generator from an invoice string
- * Zero external dependencies, <2KB, instant render.
+ * Standards-compliant scannable SVG QR code generated via uqr (ISO 18004, ECC M).
+ * Renders crisp single-path SVG modules with a full quiet zone so mobile Lightning
+ * wallets can scan real testnet BOLT11 invoices directly off the screen.
  */
 export function InvoiceQrSvg({
   paymentRequest,
   expired = false,
   paid = false,
+  lang = 'fr',
 }: {
   paymentRequest: string;
   expired?: boolean;
   paid?: boolean;
+  lang?: Language;
 }) {
-  const size = 15;
-  const cells: boolean[][] = Array.from({ length: size }, () =>
-    Array(size).fill(false)
-  );
+  const safeValue = paymentRequest.trim() || 'marche-eclair';
+  const qr = encode(safeValue, { ecc: 'M', border: 2 });
+  const size = qr.size;
 
-  const isFinderArea = (r: number, c: number) => {
-    const topLeft = r < 4 && c < 4;
-    const topRight = r < 4 && c >= size - 4;
-    const bottomLeft = r >= size - 4 && c < 4;
-    const centerIcon = r >= 6 && r <= 8 && c >= 6 && c <= 8;
-    return topLeft || topRight || bottomLeft || centerIcon;
-  };
-
+  // Combine all dark modules into one compact SVG <path> for fast rendering on low-end phones
+  let pathData = '';
   for (let r = 0; r < size; r++) {
     for (let c = 0; c < size; c++) {
-      if (isFinderArea(r, c)) continue;
-      const charIdx = (r * size + c) % paymentRequest.length;
-      const code = paymentRequest.charCodeAt(charIdx) + r * 7 + c * 13;
-      cells[r][c] = code % 2 === 0;
+      if (qr.data[r]?.[c]) {
+        pathData += `M${c},${r}h1v1h-1z`;
+      }
     }
   }
 
   return (
     <div className="relative inline-flex items-center justify-center p-3 bg-white rounded-2xl border-2 border-[#1B1B1F]">
       <svg
-        viewBox="0 0 170 170"
-        className={`w-40 h-40 ${expired ? 'opacity-35' : 'opacity-100'}`}
+        data-testid="invoice-qr-svg"
+        data-qr-modules={size}
+        viewBox={`0 0 ${size} ${size}`}
+        shapeRendering="crispEdges"
+        className={`w-44 h-44 ${expired ? 'opacity-35' : 'opacity-100'}`}
         role="img"
-        aria-label="Code QR de la facture Lightning"
+        aria-label={
+          lang === 'fr'
+            ? 'Code QR scannable de la facture Lightning'
+            : 'Scannable Lightning invoice QR code'
+        }
       >
-        <rect x="0" y="0" width="170" height="170" rx="8" fill="#FFFFFF" />
-        {/* 3 Finder squares */}
-        {[
-          [10, 10],
-          [120, 10],
-          [10, 120],
-        ].map(([fx, fy], idx) => (
-          <g key={idx}>
-            <rect
-              x={fx}
-              y={fy}
-              width="36"
-              height="36"
-              rx="4"
-              fill="none"
-              stroke="#1F2A6B"
-              strokeWidth="6"
-            />
-            <rect x={fx + 10} y={fy + 10} width="16" height="16" rx="2" fill="#1B1B1F" />
-          </g>
-        ))}
-
-        {/* Data dots */}
-        {cells.map((row, rIdx) =>
-          row.map((active, cIdx) =>
-            active ? (
-              <rect
-                key={`${rIdx}-${cIdx}`}
-                x={10 + cIdx * 10}
-                y={10 + rIdx * 10}
-                width="8"
-                height="8"
-                rx="1.5"
-                fill="#1B1B1F"
-              />
-            ) : null
-          )
-        )}
-
-        {/* Center Saffron Lightning Badge */}
-        <rect
-          x="68"
-          y="68"
-          width="34"
-          height="34"
-          rx="8"
-          fill="#FFF6E5"
-          stroke="#1B1B1F"
-          strokeWidth="2"
-        />
-        <path
-          d="M87 73L77 86H85L83 97L93 84H85L87 73Z"
-          fill="#F2B01E"
-          stroke="#1B1B1F"
-          strokeWidth="1.5"
-          strokeLinejoin="round"
-        />
+        <rect x="0" y="0" width={size} height={size} fill="#FFFFFF" />
+        <path d={pathData} fill="#1B1B1F" />
       </svg>
 
       {paid && (
         <div className="absolute inset-0 flex items-center justify-center bg-[#2E7D4F]/90 rounded-2xl p-3 text-center">
           <div className="bg-[#FFF6E5] border-2 border-[#1B1B1F] rounded-2xl px-4 py-2 font-display font-bold text-[#2E7D4F] text-lg shadow-sm">
-            ✓ PAYÉE / PAID
+            {lang === 'fr' ? '✓ PAYÉE' : '✓ PAID'}
           </div>
         </div>
       )}
@@ -622,7 +580,7 @@ export function InvoiceQrSvg({
       {expired && !paid && (
         <div className="absolute inset-0 flex items-center justify-center bg-[#D9582B]/90 rounded-2xl p-3 text-center">
           <div className="bg-[#FFF6E5] border-2 border-[#1B1B1F] rounded-2xl px-4 py-2 font-display font-bold text-[#D9582B] text-lg shadow-sm">
-            ✕ EXPIRÉE / EXPIRED
+            {lang === 'fr' ? '✕ EXPIRÉE' : '✕ EXPIRED'}
           </div>
         </div>
       )}

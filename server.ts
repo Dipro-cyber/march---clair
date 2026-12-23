@@ -2,13 +2,17 @@ import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
-import { SimWallet, Wallet } from './src/shared/simWallet';
+import type { Wallet } from './src/shared/simWallet';
 import {
   classifyNwcError,
   CLOUD_RUN_AND_LOCAL_GUIDE_EN,
   CLOUD_RUN_AND_LOCAL_GUIDE_FR,
-  NwcWallet,
 } from './src/server/nwcWallet';
+import {
+  createSessionMiddleware,
+  WalletSession,
+  WalletSessionStore,
+} from './src/server/sessionStore';
 import {
   CoachQuestionRequestSchema,
   ComparePaymentBodySchema,
@@ -42,11 +46,12 @@ installGlobalLogScrubber();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Practice mode uses SimWallet; Real mode (test network only) uses NwcWallet implementing the same Wallet interface
-const simWallet = new SimWallet();
-const nwcWallet = new NwcWallet();
-const practiceWalletInterface: Wallet = simWallet;
-const realWalletInterface: Wallet = nwcWallet;
+// Bounded per-session wallet store: each browser cookie gets isolated SimWallet and NwcWallet instances
+const sessionStore = new WalletSessionStore({ maxSessions: 500 });
+
+function getSession(res: express.Response): WalletSession {
+  return res.locals.walletSession as WalletSession;
+}
 
 // Per-IP Rate Limiters (memory-bounded)
 const generalApiLimiter = new InMemoryRateLimiter({
@@ -64,16 +69,26 @@ const nwcEndpointLimiter = new InMemoryRateLimiter({
 
 async function startServer() {
   const app = express();
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT) || 3000;
 
   app.disable('x-powered-by');
   app.use(securityHeadersMiddleware);
   app.use(express.json({ limit: '16kb' }));
 
+  // Liveness healthcheck endpoint (used by Docker HEALTHCHECK and Cloud Run)
+  app.get('/api/health', (_req, res) => {
+    res.json({ ok: true });
+  });
+
   // Per-IP rate limiting across API routes
   app.use('/api', createRateLimiterMiddleware(generalApiLimiter, 'api'));
   app.use('/api/ai', createRateLimiterMiddleware(aiEndpointLimiter, 'ai'));
   app.use('/api/nwc', createRateLimiterMiddleware(nwcEndpointLimiter, 'nwc'));
+
+  // Per-session wallet isolation middleware (HttpOnly SameSite=Lax cookie)
+  const sessionMiddleware = createSessionMiddleware(sessionStore);
+  app.use('/api/nwc', sessionMiddleware);
+  app.use('/api/wallet', sessionMiddleware);
 
   // GET /api/nwc/status -> strict query validation, returns non-sensitive session status
   app.get('/api/nwc/status', (req, res) => {
@@ -82,7 +97,7 @@ async function startServer() {
       res.status(400).json({ error: 'Unexpected query parameters' });
       return;
     }
-    res.json(nwcWallet.getStatusSummary());
+    res.json(getSession(res).nwcWallet.getStatusSummary());
   });
 
   // POST /api/nwc/check -> strict Zod validation, runs connection check and reports in plain words
@@ -102,7 +117,7 @@ async function startServer() {
       return;
     }
 
-    const checkResult = await nwcWallet.runConnectionCheck(
+    const checkResult = await getSession(res).nwcWallet.runConnectionCheck(
       parsed.data.connectionString,
       parsed.data.saveInSession
     );
@@ -126,7 +141,7 @@ async function startServer() {
       return;
     }
 
-    const result = await nwcWallet.runConnectionCheck(
+    const result = await getSession(res).nwcWallet.runConnectionCheck(
       parsed.data.connectionString,
       true
     );
@@ -140,6 +155,7 @@ async function startServer() {
       res.status(400).json({ error: 'Unexpected request body parameters' });
       return;
     }
+    const { nwcWallet } = getSession(res);
     nwcWallet.disconnect();
     res.json(nwcWallet.getStatusSummary());
   });
@@ -151,6 +167,10 @@ async function startServer() {
       res.status(400).json({ error: 'Invalid wallet mode query parameter' });
       return;
     }
+
+    const { simWallet, nwcWallet } = getSession(res);
+    const practiceWalletInterface: Wallet = simWallet;
+    const realWalletInterface: Wallet = nwcWallet;
 
     const useReal = parsedQuery.data.mode === 'real' && nwcWallet.isConnected();
     if (useReal) {
@@ -185,6 +205,8 @@ async function startServer() {
       return;
     }
 
+    const { simWallet } = getSession(res);
+    const practiceWalletInterface: Wallet = simWallet;
     const network = simWallet.prepareLessonScenario(parsed.data.lessonId);
     const balance = await practiceWalletInterface.getBalance();
     res.json({
@@ -201,6 +223,8 @@ async function startServer() {
       return;
     }
 
+    const { simWallet } = getSession(res);
+    const practiceWalletInterface: Wallet = simWallet;
     const network = simWallet.topUpChannelCapacity(parsed.data.additionalSats);
     const balance = await practiceWalletInterface.getBalance();
     res.json({
@@ -217,6 +241,7 @@ async function startServer() {
       return;
     }
 
+    const { simWallet } = getSession(res);
     const comparison = simWallet.comparePaymentMethods(parsed.data.amountSats);
     res.json({ comparison });
   });
@@ -232,6 +257,10 @@ async function startServer() {
         .json({ error: sanitizeUntrustedDisplayText(firstIssue) });
       return;
     }
+
+    const { simWallet, nwcWallet } = getSession(res);
+    const practiceWalletInterface: Wallet = simWallet;
+    const realWalletInterface: Wallet = nwcWallet;
 
     const { amountSats, expirySeconds, mode } = parsed.data;
     const safeMemo = sanitizeUntrustedDisplayText(parsed.data.memo);
@@ -303,6 +332,10 @@ async function startServer() {
       return;
     }
 
+    const { simWallet, nwcWallet } = getSession(res);
+    const practiceWalletInterface: Wallet = simWallet;
+    const realWalletInterface: Wallet = nwcWallet;
+
     const id = parsedParam.data.id;
     const isRealInvoice =
       parsedQuery.data.mode === 'real' || id.startsWith('nwc_inv_');
@@ -371,6 +404,7 @@ async function startServer() {
       return;
     }
 
+    const { simWallet } = getSession(res);
     const result = simWallet.payInvoice(
       parsedParam.data.id,
       parsedBody.data.simulateLatePayment,
@@ -394,6 +428,8 @@ async function startServer() {
       return;
     }
 
+    const { simWallet } = getSession(res);
+    const practiceWalletInterface: Wallet = simWallet;
     const invoice = simWallet.forceExpireInvoice(parsedParam.data.id);
     if (!invoice) {
       res.status(404).json({ error: 'Invoice not found' });
@@ -415,6 +451,8 @@ async function startServer() {
       res.status(400).json({ error: 'Unexpected request body parameters' });
       return;
     }
+    const { simWallet } = getSession(res);
+    const practiceWalletInterface: Wallet = simWallet;
     simWallet.reset();
     const balance = await practiceWalletInterface.getBalance();
     res.json({
