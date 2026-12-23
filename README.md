@@ -2,8 +2,7 @@
 
 Marché Éclair is a French and English market game that teaches first-time users how to receive Bitcoin Lightning payments. Its primary user is a market vendor in West Africa learning on a phone that may have intermittent connectivity. At a busy stall, a vendor needs to know how to request the right amount, confirm that the payment arrived, and recognize a misleading screenshot or message.
 
-Players run a stall and work through six short lessons on receiving payments, invoice expiry, fees and speed, channel liquidity, routing, and scams. Each lesson pairs an interactive scenario with a two-question check. The game includes a glossary, a Friendly Coach, and a progress screen. See the [three-minute demo script](DEMO.md) for a walkthrough.
-
+Players run a stall and work through six short lessons on receiving payments, invoice expiry, fees and speed, channel liquidity, routing, and scams. Each lesson pairs an interactive scenario with a two-question check. The game includes a glossary, a Friendly Coach, and a progress screen.
 ## Run locally with one command
 
 From the repository root, run the following with Docker and Docker Compose running.
